@@ -493,6 +493,22 @@ function saveAll(){save('settings',S.settings);for(const k of KINDS)S[k].forEach
 function wipeAll(){remove('settings','settings');for(const k of KINDS)S[k].forEach(o=>remove(k,o.id))}
 function upsert(kind,o){const i=S[kind].findIndex(x=>x.id===o.id);if(i<0)S[kind].push(o);else S[kind][i]=o;save(kind,o)}
 function postDue(){const a=autopost();a.forEach(x=>save('txns',x));return a.length}
+/* A debt's schedule was edited: installments the old schedule posted automatically, and that were not changed by hand,
+   follow the new schedule. Same date still in the schedule: new amount. Date no longer in the schedule: removed.
+   Installments edited or deleted by hand stay as they are. postDue() then posts any new dates that are due. */
+function reschedule(was,d){
+ const r={upd:0,gone:0};if(!was)return r;
+ const key=e=>'d_'+d.id+'_'+e.date,old=new Map(sched(was).map(e=>[key(e),e])),now=new Map(sched(d).map(e=>[key(e),e]));
+ for(const x of[...S.txns]){
+  if(!x.auto||x.void||x.debtId!==d.id)continue;
+  const w=old.get(x.id);if(!w||x.date!==w.date||Math.abs(x.amount-w.amt)>0.0005)continue;
+  const e=now.get(x.id);
+  if(e){if(Math.abs(e.amt-x.amount)>0.0005){upsert('txns',{...x,amount:e.amt});r.upd++}}
+  else{S.txns=S.txns.filter(t=>t.id!==x.id);remove('txns',x.id);r.gone++}
+ }
+ return r;
+}
+const nInst=(n,w)=>`${n} ${w}installment${n>1?'s':''}`;
 async function sbStore(){
  if(!sbc){const r=await MeshariAuth.start({app:'Beizat',accent:'#0b0b0b'});sbc=r.sb}
  const{data:{session}}=await sbc.auth.getSession();if(!session)throw new Error('Not signed in');
@@ -887,13 +903,14 @@ function debtSheet(x){
  <div class="pair"><label class="f">Starting debt balance (KWD)<input id="d-bal" name="balance" type="number" step="0.001" min="0.001" inputmode="decimal" required value="${esc(o.balance)}"></label><label class="f">Starting date<input id="d-start" name="start" type="date" required value="${esc(o.start)}"></label></div>
  <div class="pair"><label class="f">First installment date<input id="d-first" name="first" type="date" required value="${esc(o.first)}"></label><label class="f">Installment amount (KWD)<input id="d-inst" name="inst" type="number" step="0.001" min="0.001" inputmode="decimal" required value="${esc(o.inst)}"></label></div>
  <div class="pair"><label class="f">Last installment amount (KWD)<input id="d-lamt" name="lastAmt" type="number" step="0.001" min="0.001" inputmode="decimal" required value="${esc(o.lastAmt)}"></label><label class="f">Last installment date<input id="d-last" name="last" type="date" required value="${esc(o.last)}"></label></div>
- <p class="hint" id="d-prev"></p><p class="hint">Installments post as expenses on their dates and count as recurring costs in the forecast.</p>${ed?`<p class="hint">Remaining now ${fmt(debtLeft(x))}.</p>`:''}
+ <p class="hint" id="d-prev"></p><p class="hint">Installments post as expenses on their dates and count as recurring costs in the forecast.</p>${ed?`<p class="hint">Remaining now ${fmt(debtLeft(x))}. Changing the schedule updates the installments it already posted; ones you edited or deleted by hand stay as they are.</p>`:''}
  <div class="acts">${ed?'<button type="button" class="btn dan" data-a="del">Delete</button>':''}<button class="btn pri">Save</button></div></form>`,fd=>{
   const n={...o,name:String(fd.get('name')).trim(),balance:r3(+fd.get('balance')),start:vd(fd.get('start')),first:vd(fd.get('first')),inst:r3(+fd.get('inst')),lastAmt:r3(+fd.get('lastAmt')),last:vd(fd.get('last'))};
   if(!n.name||!(n.balance>0)||!(n.inst>0)||!(n.lastAmt>0)||!n.start||!n.first||!n.last){toast('Fill in every field');return false}
   if(n.last<n.first){toast('Last installment is before the first');return false}
   delete n.next;delete n.orig;delete n.lender;
-  upsert('debts',n);const p=postDue();render();toast((ed?'Saved':'Debt added')+(p?`, ${p} installment${p>1?'s':''} posted`:''));
+  upsert('debts',n);const r=reschedule(ed?x:null,n),p=postDue();render();
+  toast([ed?'Saved':'Debt added',r.gone&&nInst(r.gone,'old ')+' removed',r.upd&&nInst(r.upd,'')+' changed to the new amount',p&&nInst(p,'')+' posted'].filter(Boolean).join(', '));
  });
  const f=$('#sheet form'),upd=()=>{const tmp={first:vd(f.first.value),last:vd(f.last.value),inst:+f.inst.value||0,lastAmt:+f.lastAmt.value||0},b=+f.balance.value||0;let h='';
   if(tmp.first&&tmp.last&&tmp.inst&&tmp.lastAmt&&tmp.last>=tmp.first){const s=sched(tmp),tot=r3(s.reduce((a,e)=>a+e.amt,0)),g=r3(tot-b);h=`${s.length} installments: ${s.length-1} × ${fmt(tmp.inst)} + ${fmt(tmp.lastAmt)} = ${fmt(tot)}.`+(b?Math.abs(g)<0.0005?' Matches the starting balance.':` That is ${fmt(Math.abs(g))} ${g>0?'more':'less'} than the starting balance.`:'')}
