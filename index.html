@@ -202,10 +202,9 @@ a.mt:hover{border-color:var(--mute)}
 <style>
 .ychips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
 .ychips .fchip{flex:none}
-.gt td{padding:4px 6px}
-.gt td:first-child{padding-left:12px}
-.ci{display:flex;align-items:center;justify-content:flex-end;width:7.4em;margin-left:auto;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;min-height:40px;cursor:default;transition:box-shadow .3s}
-.ci.hl{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}
+.tbw.fit{width:fit-content;max-width:100%}
+.tb td.ci{color:var(--mute);cursor:default;transition:background .3s}
+.tb td.ci.hl{background:color-mix(in srgb,var(--gold) 45%,transparent);color:var(--ink);font-weight:800}
 .tb tr.ft td{font-weight:800;border-top:2px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--bg)}
 .ib{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7em;gap:12px;align-items:center;padding:5px 0}
 .ib>span:first-child{font-weight:600}
@@ -657,9 +656,17 @@ function rRecurring(){
 }
 function rIncentives(){
  $('#v-incentives').innerHTML=`${back}<div id="incsum"></div>
- <div class="sec"><div class="vh2"><h2>Monthly entries</h2></div><div class="ychips" id="ychips"></div><div id="incgrid"></div>
+ <div class="sec"><div class="vh2"><h2>Monthly details</h2></div><div class="ychips" id="ychips"></div><div id="incgrid"></div>
  <p class="hint">Amounts here are locked. Tap + to add one: pick the year, month, type and amount. Months from your tracking start on count as income in cash and the forecast, so don't also add them in Plan or Recurring.</p></div>`;
  rIncSum();rIncGrid();
+ const ro=new ResizeObserver(()=>incAlign());$$('#inctot tbody tr:first-child td').forEach(c=>ro.observe(c));ros.push(ro);
+}
+function incAlign(){
+ const a=$('#inctot'),b=$('#incgrid table'),r=a&&a.tBodies[0]&&a.tBodies[0].rows[0];if(!r||!b)return;
+ const ws=[...r.cells].map(c=>c.getBoundingClientRect().width),n=b.tHead.rows[0].cells.length;if(!ws[0])return;
+ let cg=b.querySelector('colgroup');if(!cg){cg=document.createElement('colgroup');cg.innerHTML='<col>'.repeat(n);b.prepend(cg)}
+ [...cg.children].forEach((c,i)=>c.style.width=ws[i]+'px');
+ b.style.tableLayout='fixed';b.style.width=ws.slice(0,n).reduce((s,x)=>s+x,0)+'px';
 }
 function rIncSum(){
  const el=$('#incsum');if(!el)return;
@@ -668,7 +675,7 @@ function rIncSum(){
  <div class="figs"><div><p class="lab">${cy} total</p><p class="n inc">${fmt(c.tot)}</p></div><div><p class="lab">${cy} average a month</p><p class="n">${fmt(c.avg)}</p></div><div><p class="lab">${+cy-1} total</p><p class="n">${fmt(p.tot)}</p></div><div><p class="lab">${+cy-1} average a month</p><p class="n">${fmt(p.avg)}</p></div><div><p class="lab">Since Jan ${INC0}</p><p class="n">${fmt(all)}</p></div></div>
  <div class="card"><h2>Year by year</h2><div class="lg">${ITY.map(([,l,col])=>`<span><i class="sw2" style="background:${col}"></i>${l}</span>`).join('')}</div>
  ${Y.map(o=>`<div class="ib"><span>${o.y}</span><div class="ibar">${ITY.map(([t,l,col])=>o.t[t]>0?`<i style="width:${(o.t[t]/mx*100).toFixed(2)}%;background:${col}" title="${l} ${fmt(o.t[t])}"></i>`:'').join('')}</div><span class="amt">${fmt(o.tot)}</span></div>`).join('')}</div>
- <div class="sec"><div class="vh2"><h2>Totals and monthly average by year</h2></div><div class="tbw"><table class="tb"><thead><tr><th>Year</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th><th>Average a month</th></tr></thead><tbody>
+ <div class="sec"><div class="vh2"><h2>Totals and monthly average by year</h2></div><div class="tbw"><table class="tb" id="inctot"><thead><tr><th>Year</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th><th>Average a month</th></tr></thead><tbody>
  ${Y.map(o=>`<tr><td>${o.y}${o.n<12?` <small>${o.n} mo</small>`:''}</td>${ITY.map(([t])=>`<td class="${o.t[t]?'':'z'}">${fmt(o.t[t])}</td>`).join('')}<td class="mn">${fmt(o.tot)}</td><td>${fmt(o.avg)}</td></tr>`).join('')}
  <tr class="ft"><td>All years</td>${ITY.map(([t])=>`<td>${fmt(Y.reduce((a,o)=>a+o.t[t],0))}</td>`).join('')}<td>${fmt(all)}</td><td>${fmt(an?all/an:0)}</td></tr></tbody></table></div>
  <p class="hint">Average a month = the year's total ÷ 12, or ÷ months elapsed for ${cy}.</p></div>`;
@@ -676,9 +683,9 @@ function rIncSum(){
 function rIncGrid(){
  const y=incYear,cy=+today().slice(0,4),cm=today().slice(0,7),ys=[];for(let i=INC0;i<=cy+1;i++)ys.push(String(i));
  $('#ychips').innerHTML=ys.map(v=>`<button class="fchip${v===y?' on':''}" data-iy="${v}">${v}</button>`).join('');
- const rows=MON.map((mn,i)=>{const k=y+'-'+pad(i+1),o=S.incs.find(x=>x.m===k);return`<tr><td>${mn}${k===cm?' <small>now</small>':''}</td>${ITY.map(([t,l])=>`<td><span class="ci" id="ci-${k}-${t}" aria-label="${l}, ${mn} ${y}: ${o&&o[t]?fmt(+o[t]):'none'}">${o&&o[t]?fmt(+o[t]):''}</span></td>`).join('')}<td class="mn" id="rt-${k}">${fmt(incTot(o))}</td></tr>`}).join('');
- $('#incgrid').innerHTML=`<div class="tbw"><table class="tb gt"><thead><tr><th>${y}</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}<tr class="ft" id="incft"></tr></tbody></table></div>`;
- incFoot();
+ const rows=MON.map((mn,i)=>{const k=y+'-'+pad(i+1),o=S.incs.find(x=>x.m===k);return`<tr><td>${mn}${k===cm?' <small>now</small>':''}</td>${ITY.map(([t,l])=>`<td class="ci" id="ci-${k}-${t}" aria-label="${l}, ${mn} ${y}: ${o&&o[t]?fmt(+o[t]):'none'}">${o&&o[t]?fmt(+o[t]):''}</td>`).join('')}<td class="mn" id="rt-${k}">${fmt(incTot(o))}</td></tr>`}).join('');
+ $('#incgrid').innerHTML=`<div class="tbw fit"><table class="tb"><thead><tr><th>${y}</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}<tr class="ft" id="incft"></tr></tbody></table></div>`;
+ incFoot();incAlign();
  $('#ychips .on')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 function incFoot(){const y=incYear,os=S.incs.filter(o=>o.m.startsWith(y+'-')),f=$('#incft');if(f)f.innerHTML=`<td>Total</td>${ITY.map(([t])=>`<td>${fmt(os.reduce((a,o)=>a+(+o[t]||0),0))}</td>`).join('')}<td>${fmt(os.reduce((a,o)=>a+incTot(o),0))}</td>`}
