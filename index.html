@@ -204,8 +204,8 @@ a.mt:hover{border-color:var(--mute)}
 .ychips .fchip{flex:none}
 .gt td{padding:4px 6px}
 .gt td:first-child{padding-left:12px}
-.ci{width:7.4em;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);text-align:right;font-variant-numeric:tabular-nums;min-height:40px}
-.ci:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}
+.ci{display:flex;align-items:center;justify-content:flex-end;width:7.4em;margin-left:auto;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;min-height:40px;cursor:default;transition:box-shadow .3s}
+.ci.hl{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}
 .tb tr.ft td{font-weight:800;border-top:2px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--bg)}
 .ib{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7em;gap:12px;align-items:center;padding:5px 0}
 .ib>span:first-child{font-weight:600}
@@ -642,7 +642,7 @@ function rRecurring(){
 function rIncentives(){
  $('#v-incentives').innerHTML=`${back}<div id="incsum"></div>
  <div class="sec"><div class="vh2"><h2>Monthly entries</h2></div><div class="ychips" id="ychips"></div><div id="incgrid"></div>
- <p class="hint">Type amounts as you receive them; each cell saves when you leave it. Months from your tracking start on count as income in cash and the forecast, so don't also add them in Plan or Recurring.</p></div>`;
+ <p class="hint">Amounts here are locked. Tap + to add one: pick the year, month, type and amount. Months from your tracking start on count as income in cash and the forecast, so don't also add them in Plan or Recurring.</p></div>`;
  rIncSum();rIncGrid();
 }
 function rIncSum(){
@@ -660,20 +660,37 @@ function rIncSum(){
 function rIncGrid(){
  const y=incYear,cy=+today().slice(0,4),cm=today().slice(0,7),ys=[];for(let i=INC0;i<=cy+1;i++)ys.push(String(i));
  $('#ychips').innerHTML=ys.map(v=>`<button class="fchip${v===y?' on':''}" data-iy="${v}">${v}</button>`).join('');
- const rows=MON.map((mn,i)=>{const k=y+'-'+pad(i+1),o=S.incs.find(x=>x.m===k);return`<tr><td>${mn}${k===cm?' <small>now</small>':''}</td>${ITY.map(([t,l])=>`<td><input class="ci" id="ci-${k}-${t}" data-m="${k}" data-t="${t}" type="number" step="0.001" min="0" inputmode="decimal" aria-label="${l}, ${mn} ${y}" value="${o&&o[t]?o[t]:''}"></td>`).join('')}<td class="mn" id="rt-${k}">${fmt(incTot(o))}</td></tr>`}).join('');
+ const rows=MON.map((mn,i)=>{const k=y+'-'+pad(i+1),o=S.incs.find(x=>x.m===k);return`<tr><td>${mn}${k===cm?' <small>now</small>':''}</td>${ITY.map(([t,l])=>`<td><span class="ci" id="ci-${k}-${t}" aria-label="${l}, ${mn} ${y}: ${o&&o[t]?fmt(+o[t]):'none'}">${o&&o[t]?fmt(+o[t]):''}</span></td>`).join('')}<td class="mn" id="rt-${k}">${fmt(incTot(o))}</td></tr>`}).join('');
  $('#incgrid').innerHTML=`<div class="tbw"><table class="tb gt"><thead><tr><th>${y}</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}<tr class="ft" id="incft"></tr></tbody></table></div>`;
  incFoot();
  $('#ychips .on')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 function incFoot(){const y=incYear,os=S.incs.filter(o=>o.m.startsWith(y+'-')),f=$('#incft');if(f)f.innerHTML=`<td>Total</td>${ITY.map(([t])=>`<td>${fmt(os.reduce((a,o)=>a+(+o[t]||0),0))}</td>`).join('')}<td>${fmt(os.reduce((a,o)=>a+incTot(o),0))}</td>`}
-document.addEventListener('change',e=>{
- const el=e.target;if(!el.classList||!el.classList.contains('ci'))return;
- const k=el.dataset.m,t=el.dataset.t,v=Math.max(0,r3(+el.value||0));
- let o=S.incs.find(x=>x.m===k);if(!o){o={id:k,m:k};for(const[x]of ITY)o[x]=0;S.incs.push(o)}
- o[t]=v;el.value=v?v:'';
- if(incTot(o)<=0){S.incs=S.incs.filter(x=>x!==o);remove('incs',k)}else save('incs',o);
- const rt=$('#rt-'+k);if(rt)rt.textContent=fmt(incTot(o));incFoot();rIncSum();
-});
+function incSheet(){
+ const cy=+today().slice(0,4),cmn=today().slice(5,7),ys=[];for(let i=cy+1;i>=INC0;i--)ys.push(String(i));
+ const y0=ys.includes(incYear)?incYear:String(cy);cur=null;
+ sheet(`<form><div class="sh"><h2>Add incentive</h2>${X}</div>
+ <div class="pair"><label class="f">Year<select id="in-y" name="y">${ys.map(v=>`<option${v===y0?' selected':''}>${v}</option>`).join('')}</select></label><label class="f">Month<select id="in-m" name="m">${MON.map((mn,i)=>`<option value="${pad(i+1)}"${pad(i+1)===cmn?' selected':''}>${mn}</option>`).join('')}</select></label></div>
+ <div class="pair"><label class="f">Type<select id="in-t" name="t">${ITY.map(([t,l])=>`<option value="${t}">${l}</option>`).join('')}</select></label><label class="f">Amount (KWD)<input id="in-amt" name="amount" type="number" step="0.001" min="0.001" inputmode="decimal" required></label></div>
+ <div id="in-ex" hidden><div class="seg">${seg('mode',[['add','Add to it'],['set','Replace it']],'add')}</div></div>
+ <p class="hint" id="in-note"></p>
+ <div class="acts"><button class="btn pri">Save</button></div></form>`,fd=>{
+  const k=fd.get('y')+'-'+fd.get('m'),t=String(fd.get('t')),lab=ITY.find(x=>x[0]===t)[1],a=r3(+fd.get('amount')||0),old=S.incs.find(x=>x.m===k),prev=old?{...old}:null,e=old?+old[t]||0:0,md=e>0?String(fd.get('mode')||'add'):'add';
+  if(md==='add'?!(a>0):!(a>=0)){toast('Enter an amount');return false}
+  const o=old?{...old}:Object.assign({id:k,m:k},Object.fromEntries(ITY.map(([x])=>[x,0])));
+  o[t]=r3(md==='add'?e+a:a);
+  if(incTot(o)<=0){S.incs=S.incs.filter(x=>x.m!==k);remove('incs',k)}else upsert('incs',o);
+  incYear=k.slice(0,4);render();
+  const c=$(`#ci-${k}-${t}`);if(c){c.classList.add('hl');c.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>c.classList.remove('hl'),2500)}
+  toast(md==='add'?`Added ${fmt(a)} to ${lab}, ${ml(k)}`:a>0?`${lab}, ${ml(k)} set to ${fmt(a)}`:`${lab}, ${ml(k)} cleared`,()=>{if(prev)upsert('incs',prev);else{S.incs=S.incs.filter(x=>x.m!==k);remove('incs',k)}render()});
+ });
+ const upd=()=>{const k=$('#in-y').value+'-'+$('#in-m').value,t=$('#in-t').value,lab=ITY.find(x=>x[0]===t)[1],o=S.incs.find(x=>x.m===k),e=o?+o[t]||0:0,has=e>0,md=has?($('#sheet [name=mode]:checked')?.value||'add'):'add',a=r3(+$('#in-amt').value||0),inPlan=k>=S.settings.start.slice(0,7);
+  $('#in-ex').hidden=!has;$('#in-amt').min=md==='set'?'0':'0.001';
+  const n=[];if(has)n.push(md==='add'?`${lab} for ${ml(k)} is already ${fmt(e)}. Saving makes it ${fmt(r3(e+a))}.`:`${lab} for ${ml(k)} is ${fmt(e)}. Saving replaces it with ${fmt(a)}. Enter 0 to clear it.`);
+  if(inPlan)n.push(`${ml(k)} is inside your tracking period, so this also counts in your cash and forecast.`);
+  $('#in-note').textContent=n.join(' ');$('#in-note').hidden=!n.length};
+ ['#in-y','#in-m','#in-t'].forEach(s=>$(s).onchange=upd);$('#in-amt').oninput=upd;$$('#sheet [name=mode]').forEach(r=>r.onchange=upd);upd();
+}
 function pastYears(){const cy=today().slice(0,4),Y=new Set();for(const o of S.hist)if(o.m.slice(0,4)<cy)Y.add(o.m.slice(0,4));const st=S.settings.start.slice(0,4);for(const x of live())if(x.date.slice(0,4)<cy&&x.date>=S.settings.start)Y.add(x.date.slice(0,4));return[...Y].sort()}
 function archRow(k){
  const st=S.settings.start.slice(0,7),incv=incMonth(k);let r;
@@ -908,7 +925,7 @@ async function copy(text,fallbackEl){try{await navigator.clipboard.writeText(tex
 /* ---------- actions ---------- */
 const ACT={
  close,del:delCur,recon:reconSheet,adddebt:()=>debtSheet(),adddef:()=>defSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'once-income':()=>itemSheet(null,'income','once'),'once-expense':()=>itemSheet(null,'expense','once'),
- fab:()=>view==='plan'?itemSheet(null,'expense','once'):view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
+ fab:()=>view==='incentives'?incSheet():view==='plan'?itemSheet(null,'expense','once'):view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
  mprev:()=>{const lo=today().slice(0,4)+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
  keep:()=>{sample=false;saveAll();render();toast('Saved. Edit or delete the sample entries any time.')},
  fresh:()=>{S=empty();sample=false;render();startSheet()},
@@ -952,8 +969,8 @@ function render(){
  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(GROUP[view]||view)));$('#gear').classList.toggle('on',view==='setup');
  $$('.view').forEach(s=>s.hidden=gate?s.id!=='v-signin':s.id!=='v-'+view);
  $('#nav').hidden=gate;$('#gear').hidden=gate;
- $('#fab').hidden=gate||view==='setup'||view==='more'||view==='incentives'||view==='past'||mode==='loading';
- $('#fab').setAttribute('aria-label',view==='plan'?'Add one-time item':view==='recurring'?'Add recurring item':view==='debts'?'Add debt':'Add entry');
+ $('#fab').hidden=gate||view==='setup'||view==='more'||view==='past'||mode==='loading';
+ $('#fab').setAttribute('aria-label',view==='incentives'?'Add incentive':view==='plan'?'Add one-time item':view==='recurring'?'Add recurring item':view==='debts'?'Add debt':'Add entry');
  if(mode==='loading')return;
  if(gate){rSignin();return}
  VIEWS[view]();
