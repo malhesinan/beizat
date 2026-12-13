@@ -683,7 +683,7 @@ function rIncSum(){
 function rIncGrid(){
  const y=incYear,cy=+today().slice(0,4),cm=today().slice(0,7),ys=[];for(let i=INC0;i<=cy+1;i++)ys.push(String(i));
  $('#ychips').innerHTML=ys.map(v=>`<button class="fchip${v===y?' on':''}" data-iy="${v}">${v}</button>`).join('');
- const rows=MON.map((mn,i)=>{const k=y+'-'+pad(i+1),o=S.incs.find(x=>x.m===k);return`<tr><td>${mn}${k===cm?' <small>now</small>':''}</td>${ITY.map(([t,l])=>`<td class="ci" id="ci-${k}-${t}" aria-label="${l}, ${mn} ${y}: ${o&&o[t]?fmt(+o[t]):'none'}">${o&&o[t]?fmt(+o[t]):''}</td>`).join('')}<td class="mn" id="rt-${k}">${fmt(incTot(o))}</td></tr>`}).join('');
+ const rows=MON.map((mn,i)=>{const k=y+'-'+pad(i+1),o=S.incs.find(x=>x.m===k);return`<tr><td>${mn}${k===cm?' <small>now</small>':''}</td>${ITY.map(([t,l])=>{const v=o&&o[t]?fmt(+o[t]):k<cm?fmt(0):'';return`<td class="ci" id="ci-${k}-${t}" aria-label="${l}, ${mn} ${y}: ${v||'none'}">${v}</td>`}).join('')}<td class="mn" id="rt-${k}">${fmt(incTot(o))}</td></tr>`}).join('');
  $('#incgrid').innerHTML=`<div class="tbw fit"><table class="tb"><thead><tr><th>${y}</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}<tr class="ft" id="incft"></tr></tbody></table></div>`;
  incFoot();incAlign();
  $('#ychips .on')?.scrollIntoView({block:'nearest',inline:'center'});
