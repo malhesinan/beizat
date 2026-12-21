@@ -170,14 +170,12 @@ main{max-width:1120px;margin:auto;padding:0 max(16px,4vw) 120px}
 .hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:15px}
 .hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb .track i{background:#f98a63}
-.three{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+.tag.pl{background:transparent;border:1px dashed var(--mute);color:var(--mute);padding:0 6px}
 </style>
 <section class="view" id="v-overview"><p class="load">Loading your data…</p></section>
 
 <style>
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:1023px){.three{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:759px){.two{grid-template-columns:minmax(0,1fr)}}
 .it .amt b{font-size:16px}
 .it .amt small{font-size:13.5px}
@@ -413,7 +411,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.1.2';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.2.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2'];
 const SQL=`create table if not exists public.beizat_records (
@@ -444,11 +442,10 @@ function sampleData(){
  s.items=[I('s1','income','Salary','Salary',2400,'monthly',ym(0,25)),I('s3','income','Rent allowance','Rent allowance',150,'monthly',ym(0,25)),
   I('s4','expense','Pocket money','Pocket',650,'monthly',ym(0,1)),I('s5','expense','Kids expenses','Kids',280,'monthly',ym(0,5)),I('s11','expense','Wife allowance','Wife',250,'monthly',ym(0,1)),I('s6','expense','Driver salary','Driver',140,'monthly',ym(0,26)),
   I('s7','expense','Maid salary','Maid 1',130,'monthly',ym(0,12)),
-  I('v1','investment','Portfolio contribution','',200,'monthly',ym(0,27)),I('v2','investment','Kids savings','',75,'monthly',ym(0,27)),I('v3','investment','Family saving','',100,'monthly',ym(0,27)),
-  I('s10','expense','Summer travel','Travel',1800,'once',ym(9,10)),I('s12','income','Freelance project','Business income',600,'once',ym(4,20)),I('s13','expense','New laptop','Shopping',420,'once',ym(3,12))];
+  I('v1','investment','Portfolio contribution','',200,'monthly',ym(0,27)),I('v2','investment','Kids savings','',75,'monthly',ym(0,27)),I('v3','investment','Family saving','',100,'monthly',ym(0,27))];
  s.debts=[{id:'d1',name:'Car financing',balance:9360,start:ym(-13,1),first:ym(-12,15),inst:260,lastAmt:260,last:ym(23,15)},{id:'d2',name:'Personal finance',balance:19200,start:ym(-16,10),first:ym(-15,28),inst:400,lastAmt:400,last:ym(32,28)}];
  const T=(id,d,type,amount,cat,note)=>({id,date:d,type,amount,cat,note});
- s.txns=[T('m1',ym(0,9),'expense',38.5,'Dining','Dinner out'),T('m2',ym(0,18),'expense',189.9,'Shopping','Headphones'),T('m6',ym(0,27),'deficit',85,'','From savings for pocket money'),T('m3',ym(1,7),'expense',75,'Gifts and charity','Wedding gift'),T('m7',ym(1,28),'deficit',120,'','From savings for pocket money'),T('m5',ym(2,2),'expense',22.75,'Transport','Car wash and fuel'),T('m8',ym(3,1),'deficit',100,'','Planned, extra family outings'),T('m9',ym(8,1),'deficit',150,'','Planned, summer')];
+ s.txns=[T('m1',ym(0,9),'expense',38.5,'Dining','Dinner out'),T('m2',ym(0,18),'expense',189.9,'Shopping','Headphones'),T('m6',ym(0,27),'deficit',85,'','From savings for pocket money'),T('m3',ym(1,7),'expense',75,'Gifts and charity','Wedding gift'),T('m7',ym(1,28),'deficit',120,'','From savings for pocket money'),T('m5',ym(2,2),'expense',22.75,'Transport','Car wash and fuel'),T('m8',ym(3,1),'deficit',100,'','Planned, extra family outings'),T('m9',ym(8,1),'deficit',150,'','Planned, summer'),T('s10',ym(9,10),'expense',1800,'Travel','Summer travel'),T('s12',ym(4,20),'income',600,'Business income','Freelance project'),T('s13',ym(3,12),'expense',420,'Shopping','New laptop')];
  s.incs=sampleIncs();s.hist=sampleHist(m0,s.incs,s.settings.opening);
  return s;
 }
@@ -586,7 +583,20 @@ function saveAll(){save('settings',S.settings);for(const k of KINDS)S[k].forEach
 function wipeAll(){remove('settings','settings');for(const k of KINDS)S[k].forEach(o=>remove(k,o.id));remove('kids','main')}
 function upsert(kind,o){const i=S[kind].findIndex(x=>x.id===o.id);if(i<0)S[kind].push(o);else S[kind][i]=o;save(kind,o)}
 function postDue(){const a=autopost();a.forEach(x=>save('txns',x));return a.length}
-/* Recurring items, one-time items and debts are linked to the entries they post: after an edit every
+/* 2.2.0: there are no one-time items any more; everything is an entry, and an entry dated after
+   today is planned until its date. A one-time item still in the data (an older backup, or a device
+   still on 2.1.x) becomes an ordinary entry: entries it posted are unlinked (so they can be edited
+   on their own), and if it has not posted yet an entry is added on its date. Then the item goes. */
+function convertOnce(){
+ const its=S.items.filter(i=>i.freq==='once'),tx=[],gone=[];
+ for(const it of its){
+  const p=S.txns.filter(x=>x.itemId===it.id);
+  if(p.length)for(const x of p){delete x.itemId;delete x.auto;delete x.rec;tx.push(x)}
+  else{const x={id:'o_'+it.id,date:it.start,type:it.type,amount:it.amount,note:it.name};if(it.type!=='investment')x.cat=it.cat;S.txns.push(x);tx.push(x)}
+  gone.push(it.id)}
+ S.items=S.items.filter(i=>i.freq!=='once');return{tx,gone};
+}
+/* Recurring items and debts are linked to the entries they post: after an edit every
    posted entry follows the item or debt again. Entries on dates it no longer has are removed; postDue()
    then posts any new dates that are due. Posted entries can't be changed on their own. */
 function syncItem(it){
@@ -627,6 +637,7 @@ async function boot(){
  if(isEmpty){S=sampleData();sample=true;autopost()}
  else{
   const raw=JSON.stringify(L.debts||[])+JSON.stringify(L.txns||[]);S=norm(L);sample=false;
+  const cv=convertOnce();cv.tx.forEach(x=>save('txns',x));cv.gone.forEach(id=>remove('items',id));
   if(/"next"/.test(JSON.stringify(L.debts||[])))S.debts.forEach(d=>save('debts',d));if(/"type":"debt"/.test(raw))S.txns.forEach(x=>save('txns',x));
   postDue();
  }
@@ -683,11 +694,11 @@ function rOverview(){
  rActivity();
 }
 function txKind(x){return x.type==='expense'&&x.debtId?'debt':x.type}
-function rowTx(x){
+function rowTx(x,wd){
  const k=txKind(x),nm=x.type==='adjust'?'Balance adjustment':x.type==='deficit'?'Deficit':(x.note||x.cat||'Entry'),c=cls(x);
- const meta=x.type==='adjust'?(isMatch(x)?'Bank balance '+fmt(x.bank)+' · '+dl(x.date):'Matched to bank balance'):x.type==='deficit'?(x.date>today()?'Planned · from savings':'Taken from savings · '+dl(x.date)):x.type==='investment'?'Investment · '+(c==='ext'?'One-time':'Recurring'):(x.cat||'')+' · '+(c==='ext'?'One-time':'Recurring');
+ const meta=x.type==='adjust'?(isMatch(x)?'Bank balance '+fmt(x.bank)+' · '+dl(x.date):'Matched to bank balance'):x.type==='deficit'?(x.date>today()?'From savings · '+dl(x.date):'Taken from savings · '+dl(x.date)):x.type==='investment'?'Investment · '+(wd?dl(x.date):c==='ext'?'One-time':'Recurring'):(x.cat||'')+' · '+(wd?dl(x.date):c==='ext'?'One-time':'Recurring');
  const plus=x.type==='income'||(x.type==='adjust'&&x.amount>=0);
- return`<button class="tx" data-tx="${esc(x.id)}">${tile(k)}<span><b>${esc(nm)}</b><small>${esc(meta)}${x.auto?'<em class="tag">Auto</em>':''}</small></span><span class="amt ${x.type==='income'?'inc':x.type==='investment'?'invc':''}">${plus?'+':'−'}${fmt(Math.abs(x.amount))}</span></button>`;
+ return`<button class="tx" data-tx="${esc(x.id)}">${tile(k)}<span><b>${esc(nm)}</b><small>${esc(meta)}${x.date>today()?'<em class="tag pl">Planned</em>':''}${x.auto?'<em class="tag">Auto</em>':''}</small></span><span class="amt ${x.type==='income'?'inc':x.type==='investment'?'invc':''}">${plus?'+':'−'}${fmt(Math.abs(x.amount))}</span></button>`;
 }
 function rList(){
  const el=$('#alist');if(!el)return;
@@ -698,19 +709,20 @@ function rList(){
  const io=S.incs.find(x=>x.m===actMonth),it=incTot(io);let pre='';
  if(it>0&&(actFilter==='all'||actFilter==='income')&&(!qq||'incentives'.includes(qq)||ITY.some(([t,l])=>io[t]>0&&l.toLowerCase().includes(qq))))pre=`<h3 class="dh">Incentives</h3><a class="tx" href="#incentives" data-iy="${actMonth.slice(0,4)}">${tile('star')}<span><b>Incentives for ${ml(actMonth)}</b><small>${ITY.filter(([t])=>io[t]>0).map(([,l])=>l).join(', ')}</small></span><span class="amt inc">+${fmt(it)}</span></a>`;
  if(!rows.length&&pre){el.innerHTML=pre;return}
- if(!rows.length){el.innerHTML=`<p class="empty">${actMonth>today().slice(0,7)?'Nothing recorded for this month yet. Planned items show in Forecast.':qq||actFilter!=='all'?'No matching entries.':'Nothing recorded this month. Tap + to add a transaction.'}</p>`;return}
+ if(!rows.length){el.innerHTML=`<p class="empty">${actMonth>today().slice(0,7)?'Nothing planned for this month yet. Tap + and pick a date in this month.':qq||actFilter!=='all'?'No matching entries.':'Nothing recorded this month. Tap + to add a transaction.'}</p>`;return}
  let last='',h=pre;for(const x of rows){if(x.date!==last){h+=`<h3 class="dh">${dl(x.date)}</h3>`;last=x.date}h+=rowTx(x)}el.innerHTML=h;
 }
 function rActivity(){
  const el=$('#act');if(!el)return;
  if(actMonth<today().slice(0,4)+'-01')actMonth=today().slice(0,4)+'-01';
- const k=actMonth,rows=live().filter(x=>x.date.startsWith(k)),sm=t=>rows.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
+ const k=actMonth,rows=live().filter(x=>x.date.startsWith(k)),pl=rows.filter(x=>x.date>today()).length,sm=t=>rows.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
  const inc=sm('income')+incMonth(k),exp=sm('expense'),inv=sm('investment'),def=sm('deficit'),net=inc-exp-inv-def+sm('adjust'),cats={};
  rows.filter(x=>x.type==='expense').forEach(x=>{const c=x.cat||'Other';cats[c]=(cats[c]||0)+x.amount});
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl[0]?cl[0][1]:1;
  el.innerHTML=`
  <div class="vh2"><h2>Activity</h2><div class="mnav"><button class="btn sq" data-a="mprev" aria-label="${k<=today().slice(0,4)+'-01'?'Past years':'Previous month'}">‹</button><b>${ml(k)}</b><button class="btn sq" data-a="mnext" aria-label="Next month">›</button>${k!==today().slice(0,7)?'<button class="btn sm" data-a="mnow">This month</button>':''}</div></div>
  <div class="figs"><div><p class="lab">Income</p><p class="n inc">${fmt(inc)}</p></div><div><p class="lab">Expenses</p><p class="n">${fmt(exp)}</p></div><div><p class="lab">Investments</p><p class="n invc">${fmt(inv)}</p></div><div><p class="lab">Deficits</p><p class="n">${fmt(def)}</p></div><div><p class="lab">Net</p><p class="n ${net<0?'neg':''}">${fmt(net)}</p></div></div>
+ ${pl?`<p class="hint">${k>today().slice(0,7)?'All planned: these count in the forecast and in cash on their dates.':`Includes ${nEnt(pl)} planned for later this month.`}</p>`:''}
  <div class="alay">
   <div><div class="tools">${[['all','All'],['income','Income'],['expense','Expenses'],['investment','Investments'],['deficit','Deficits']].map(([v,l])=>`<button class="fchip${actFilter===v?' on':''}" data-f="${v}">${l}</button>`).join('')}<input id="aq" type="search" placeholder="Search" aria-label="Search entries" value="${esc(actQ)}"></div><div id="alist"></div></div>
   <div class="card"><h2>Where it went</h2>${cl.length?cl.slice(0,8).map(([c,v])=>`<div class="hb"><span>${esc(c)}</span><div class="track"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span class="amt">${fmt(v)}</span></div>`).join(''):'<p class="empty">No expenses this month.</p>'}${inv?`<p class="hint">Plus ${fmt(inv)} invested.</p>`:''}${def?`<p class="hint">Plus ${fmt(def)} in deficits taken from savings.</p>`:''}</div>
@@ -720,25 +732,24 @@ function rActivity(){
 function nextOf(i){return occ(i,addD(today(),1),addM(today(),13))[0]||''}
 function itemRow(i){
  const t=today(),nx=nextOf(i);let d;
- if(i.freq==='once')d=(i.start<=t?'Posted ':'Due ')+dl(i.start);
- else if(i.end&&i.end<t)d='Ended '+dl(i.end);
+ if(i.end&&i.end<t)d='Ended '+dl(i.end);
  else d=(i.start>t?'Starts ':'Next ')+dl(i.start>t?i.start:nx||i.start)+' · '+(i.end?'until '+dl(i.end):'no end date');
  return`<button class="it" data-it="${esc(i.id)}">${tile(i.type)}<span><b>${esc(i.name)}</b><small>${i.type==='investment'?'Investment':esc(i.cat)} · ${d}</small></span><span class="amt"><b class="${i.type==='income'?'inc':i.type==='investment'?'invc':''}">${fmt(i.amount)}</b><small>${FREQ[i.freq]}</small></span></button>`;
 }
 const back='<a class="back" href="#more">‹ More</a>';
 const recNow=()=>{const t=today(),rec=S.items.filter(i=>i.freq!=='once'),done=i=>!!(i.end&&i.end<t),mo=ty=>rec.filter(i=>i.type===ty&&!done(i)).reduce((a,i)=>a+i.amount*PER[i.freq],0),mi=mo('income'),me=mo('expense'),mv=mo('investment'),md=S.debts.reduce((a,d)=>a+nextInst(d),0);return{rec,done,mi,me,mv,md,net:mi-me-md-mv}};
 function rPlan(){
- const t=today(),cm=t.slice(0,7),once=S.items.filter(i=>i.freq==='once'),ahead=ty=>once.filter(i=>i.type===ty&&i.start>t).reduce((a,i)=>a+i.amount,0);
+ const t=today(),cm=t.slice(0,7),up=live().filter(x=>x.date>t&&x.type!=='deficit'&&x.type!=='adjust').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)),ahead=ty=>up.filter(x=>x.type===ty).reduce((a,x)=>a+x.amount,0);
  const defs=live().filter(x=>x.type==='deficit').sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),dThis=defs.filter(x=>x.date.startsWith(cm)).reduce((a,x)=>a+x.amount,0),ad=avgDef();
- const ys=t.slice(0,4)+'-01-01',list=ty=>{const its=once.filter(i=>i.type===ty),a=its.filter(i=>i.start>t).sort((x,y)=>x.start.localeCompare(y.start)),p=its.filter(i=>i.start<=t&&i.start>=ys).sort((x,y)=>y.start.localeCompare(x.start));
-  return`<div class="ch"><h2>One-time ${ty==='income'?'income':ty==='investment'?'investments':'expenses'}</h2><button class="btn sm" data-a="once-${ty}">Add</button></div>${a.length?a.map(itemRow).join(''):'<p class="empty">Nothing planned.</p>'}${p.length?`<details class="past"><summary>Posted (${p.length})</summary>${p.map(itemRow).join('')}</details>`:''}`};
+ const ug={};up.forEach(x=>{const k=x.date.slice(0,7);(ug[k]=ug[k]||[]).push(x)});
+ const uks=Object.keys(ug).sort(),ugrp=k=>{const n=r3(ug[k].reduce((a,x)=>a+sgn(x)*x.amount,0));return`<div class="dm"><div class="dmh"><b>${ml(k)}</b><span class="amt ${n>0?'inc':''}">${n>0?'+':''}${fmt(n)}</span></div>${ug[k].map(x=>rowTx(x,1)).join('')}</div>`};
  const g={};defs.forEach(x=>{const k=x.date.slice(0,7);(g[k]=g[k]||[]).push(x)});
  const cut=addM(cm+'-01',-11,1).slice(0,7),ks=Object.keys(g).sort().reverse(),grp=k=>`<div class="dm"><div class="dmh"><b>${ml(k)}</b>${k>cm?'<em class="tag">Planned</em>':''}<span class="amt">${fmt(-g[k].reduce((a,x)=>a+x.amount,0))}</span></div>${g[k].map(rowTx).join('')}</div>`;
  const recent=ks.filter(k=>k>=t.slice(0,4)+'-01');
  $('#v-plan').innerHTML=`
- <div class="vh"><h1>Plan</h1><p class="sub">One-time income, expenses and investments, and the deficits you register each month. Planned items post themselves on their dates and feed the forecast.</p></div>
- <div class="figs"><div><p class="lab">One-time income ahead</p><p class="n inc">${fmt(ahead('income'))}</p></div><div><p class="lab">One-time expenses ahead</p><p class="n">${fmt(ahead('expense'))}</p></div><div><p class="lab">One-time investments ahead</p><p class="n invc">${fmt(ahead('investment'))}</p></div><div><p class="lab">Deficits this month</p><p class="n">${fmt(dThis)}</p></div><div><p class="lab">Average monthly deficit</p><p class="n">${fmt(ad.avg)}</p><p class="hint" style="margin:0">${ad.n?'Last '+ad.n+' full month'+(ad.n>1?'s':''):'No full month yet'}</p></div></div>
- <div class="three"><div class="card">${list('income')}</div><div class="card">${list('expense')}</div><div class="card">${list('investment')}</div></div>
+ <div class="vh"><h1>Plan</h1><p class="sub">Everything dated after today. Add an entry with + and pick any date: until then it is planned and counts in the forecast, and on that day it counts in cash.</p></div>
+ <div class="figs"><div><p class="lab">Income ahead</p><p class="n inc">${fmt(ahead('income'))}</p></div><div><p class="lab">Expenses ahead</p><p class="n">${fmt(ahead('expense'))}</p></div><div><p class="lab">Investments ahead</p><p class="n invc">${fmt(ahead('investment'))}</p></div><div><p class="lab">Deficits this month</p><p class="n">${fmt(dThis)}</p></div><div><p class="lab">Average monthly deficit</p><p class="n">${fmt(ad.avg)}</p><p class="hint" style="margin:0">${ad.n?'Last '+ad.n+' full month'+(ad.n>1?'s':''):'No full month yet'}</p></div></div>
+ <div class="card" style="margin-top:16px"><div class="ch"><h2>Upcoming entries</h2><button class="btn sm" data-a="add-entry">Add</button></div><p class="hint" style="margin:0 0 4px">Income, expenses and investments dated after today. Tap one to change or delete it.</p>${uks.length?uks.map(ugrp).join(''):'<p class="empty">Nothing planned. Tap Add and pick a future date.</p>'}</div>
  <div class="card" style="margin-top:16px"><div class="ch"><h2>Monthly deficits</h2><button class="btn sm" data-a="adddef">Register deficit</button></div><p class="hint" style="margin:0 0 4px">Money taken from savings to cover pocket money when a month runs short. Register a future month to plan for it.</p>
   ${recent.length?recent.map(grp).join(''):'<p class="empty">No deficits registered this year.</p>'}<p class="hint">Earlier years are in <a href="#past">Past years</a>.</p></div>`;
 }
@@ -896,7 +907,7 @@ function rForecast(){
  <div class="tbw"><table class="tb"><thead><tr><th>Month</th><th>Recurring in</th><th>Recurring out</th><th>Investments</th><th>Net</th><th>Incentives</th><th>Deficits</th><th>Extras</th><th>Monthly net</th><th>Cash end</th><th>Debt end</th></tr></thead><tbody>
  ${A.map((r,i)=>`<tr class="${r.k.endsWith('-01')&&i?'jan':''}${r.past?' act':''}"><td>${ml(r.k)}${r.past?' <small>actual</small>':r.k===cm?' <small>incl. actuals</small>':''}</td>${rowCells(r,'f'+i,lc)}<td>${r.debt===null||r.debt===undefined?'—':debtRows(r).length?`<button class="xb" data-x="d${i}">${f0(r.debt)}</button>`:f0(r.debt)}</td></tr>`).join('')}
  </tbody></table></div>
- <div class="defs"><p><b>Which years.</b> This year and the next two. From January to March, last year and this year and next year, so the year that just ended stays in view.</p><p><b>Actual</b> months that have ended, from your entries (or from Past years before tracking started). The rest is forecast.</p><p><b>Whole dinars.</b> Figures are rounded, so a total can differ from its parts by 1.</p><p><b>Net</b> recurring income minus recurring expenses (debt installments included) minus recurring investments.</p><p><b>Deficits</b> money taken from savings to cover pocket money, as registered in Plan.</p><p><b>Extras</b> one-time income minus one-time expenses, plus any balance adjustments.</p><p><b>Incentives</b> the month's total from Historical incentives.</p><p><b>Monthly net</b> Net + Incentives + Deficits + Extras.</p><p><b>Tap an Extras or Debt end figure</b> to see what it is made of. Cash end below ${f0(lc)} is shown in red.</p></div></div>`;
+ <div class="defs"><p><b>Which years.</b> This year and the next two. From January to March, last year and this year and next year, so the year that just ended stays in view.</p><p><b>Actual</b> months that have ended, from your entries (or from Past years before tracking started). The rest is forecast.</p><p><b>Whole dinars.</b> Figures are rounded, so a total can differ from its parts by 1.</p><p><b>Net</b> recurring income minus recurring expenses (debt installments included) minus recurring investments.</p><p><b>Deficits</b> money taken from savings to cover pocket money, as registered in Plan.</p><p><b>Extras</b> entries you add with + (income minus expenses and investments), plus any balance adjustments. Entries dated after today are planned and count in their month.</p><p><b>Incentives</b> the month's total from Historical incentives.</p><p><b>Monthly net</b> Net + Incentives + Deficits + Extras.</p><p><b>Tap an Extras or Debt end figure</b> to see what it is made of. Cash end below ${f0(lc)} is shown in red.</p></div></div>`;
  chart($('#ffig'),A,c0,d0,{k:cm});
 }
 let lastF=[],lastA=[];
@@ -956,7 +967,7 @@ function rSetup(){
  <div class="vh"><h1>Setup</h1></div>
  <div class="sgrid">
   <form class="card" id="fOpen"><h2>Starting point</h2><p class="hint">Cash you held on the day tracking starts. Plan items and installments post actuals from this date on.</p><div class="pair"><label class="f">Cash on hand (KWD)<input id="o-amt" name="opening" type="number" step="0.001" inputmode="decimal" value="${esc(S.settings.opening)}"></label><label class="f">Tracking starts<input id="o-start" name="start" type="date" required value="${esc(S.settings.start)}"></label></div><label class="f">Highlight forecast cash below (KWD)<input id="o-low" name="low" type="number" step="1" min="0" inputmode="numeric" value="${esc(S.settings.lowCash)}"></label><div class="acts"><button class="btn pri">Save</button></div></form>
-  <form class="card" id="fCats"><h2>Categories</h2><p class="hint"><b>Recurring income:</b> ${REC_INC.join(' · ')}.<br><b>Recurring expenses:</b> ${REC_EXP.join(' · ')}.<br>These are fixed and change only in an app update. The lists below are for one-time items and entries you add by hand, one per line.</p><div class="pair"><label class="f">One-time income<textarea id="c-inc" name="inc" rows="6">${esc(S.settings.inc.join('\n'))}</textarea></label><label class="f">One-time expenses<textarea id="c-exp" name="exp" rows="6">${esc(S.settings.exp.join('\n'))}</textarea></label></div><div class="acts"><button class="btn pri">Save categories</button></div></form>
+  <form class="card" id="fCats"><h2>Categories</h2><p class="hint"><b>Recurring income:</b> ${REC_INC.join(' · ')}.<br><b>Recurring expenses:</b> ${REC_EXP.join(' · ')}.<br>These are fixed and change only in an app update. The lists below are for entries you add with +, one per line.</p><div class="pair"><label class="f">Income entries<textarea id="c-inc" name="inc" rows="6">${esc(S.settings.inc.join('\n'))}</textarea></label><label class="f">Expense entries<textarea id="c-exp" name="exp" rows="6">${esc(S.settings.exp.join('\n'))}</textarea></label></div><div class="acts"><button class="btn pri">Save categories</button></div></form>
   <div class="card wide"><h2>Storage</h2>${stor}<details style="margin-top:14px"><summary>Supabase table setup (SQL)</summary><p class="hint">Run once in the Supabase SQL editor. Row level security keeps every row readable only by its owner.</p><pre id="sql">${esc(SQL)}</pre><button class="btn sm" data-a="copysql">Copy SQL</button></details></div>
   <div class="card"><h2>Backup and move</h2><p class="hint">Copy everything as JSON to keep a copy, or paste a backup here to restore it.</p><div class="acts l"><button class="btn" data-a="copyjson">Copy backup</button></div><label class="f">Restore from backup<textarea id="imp" rows="4" placeholder="Paste backup JSON here"></textarea></label><div class="acts l"><button class="btn" data-a="import">Replace my data with this backup</button></div></div>
   <div class="card"><h2>Erase</h2><p class="hint">Deletes the starting point, every plan item, debt and transaction.</p><div class="acts l"><button class="btn dan" data-a="erase">Erase all data</button></div></div>
@@ -1009,7 +1020,7 @@ function txSheet(x,type){
  <div class="pair"><label class="f">Amount (KWD)<input id="t-amt" name="amount" type="number" inputmode="decimal" step="0.001" ${ty==='adjust'?'':'min="0.001"'} required value="${esc(o.amount)}"></label><label class="f">Date<input id="t-date" name="date" type="date" required value="${esc(o.date)}"></label></div>
  <label class="f" id="t-catw">Category<select id="t-cat" name="cat"></select></label>
  <label class="f">Note<input id="t-note" name="note" maxlength="80" value="${esc(o.note)}" placeholder="e.g. Dinner out"></label>
- ${ed?'':'<p class="hint">For an actual that already happened. Plan future one-time items in Plan.</p>'}
+ <p class="hint" id="t-when" hidden></p>
  </div>
  ${canDef?`<div id="t-def" hidden>${defFields(today().slice(0,7),'')}<p class="hint">${DEF_HINT}</p></div>`:''}
  <div class="acts">${ed?'<button type="button" class="btn dan" data-a="del">Delete</button>':''}<button class="btn pri">Save</button></div></form>`,fd=>{
@@ -1019,13 +1030,15 @@ function txSheet(x,type){
   if(t==='adjust'?!amt:!(amt>0)){toast('Enter an amount');return false}
   Object.assign(o,{type:t,amount:amt,date:vd(fd.get('date'))||today(),note:String(fd.get('note')||'').trim()});
   if(t==='adjust'||t==='investment')delete o.cat;else o.cat=String(fd.get('cat'));
-  upsert('txns',o);render();toast(ed?'Saved':'Recorded');
+  upsert('txns',o);render();toast(ed?'Saved':o.date>today()?'Planned':'Recorded');
  });
  const upd=()=>{const t=$('#sheet [name=type]:checked')?.value||ty,cats=catsFor(t),cs=!o.cat||cats.includes(o.cat)||t!==ty?cats:[o.cat,...cats];
   $('#t-cat').innerHTML=cs.map(c=>`<option${c===o.cat?' selected':''}>${esc(c)}</option>`).join('');
   $('#t-catw').hidden=t==='adjust'||t==='investment';
   if(canDef)defMode(t==='deficit','#t-std')};
  $$('#sheet [name=type]').forEach(r=>r.onchange=upd);upd();
+ const wh=()=>{const d=vd($('#t-date').value),el=$('#t-when'),f=!!d&&d>today();el.hidden=!f;el.textContent=f?`Planned until ${dl(d)}. It counts in the forecast now and in cash from that day.`:''};
+ $('#t-date').addEventListener('input',wh);$('#t-date').addEventListener('change',wh);wh();
  if(canDef){$('#df-m').onchange=()=>defNoteUpd();$('#df-amt').oninput=()=>defNoteUpd()}
 }
 function defSheet(x){
@@ -1035,32 +1048,27 @@ function defSheet(x){
  <div class="acts">${ed?'<button type="button" class="btn dan" data-a="del">Delete</button>':''}<button class="btn pri">Save</button></div></form>`,fd=>saveDef(o,fd,ed));
  const u=()=>defNoteUpd(ed?o.id:undefined);$('#df-m').onchange=u;$('#df-amt').oninput=u;u();
 }
-function itemSheet(x,type,mode){
- const ed=!!x,once=x?x.freq==='once':mode==='once',o=x?{...x}:{id:uid(),type:type||'expense',name:'',cat:'',amount:'',freq:once?'once':'monthly',start:today(),end:''},canDef=once&&!ed;cur={kind:'items',o,label:once?'One-time item':'Recurring item'};
- sheet(`<form><div class="sh"><h2>${ed?'Edit':'New'} ${once?'one-time':'recurring'} item</h2>${X}</div>
- <div class="seg${canDef?' s4':''}">${seg('type',once?[['income','Income'],['expense','Expense'],['investment','Investment']].concat(canDef?[['deficit','Deficit']]:[]):[['income','Income'],['expense','Expense'],['investment','Investment']],o.type)}</div>
- <div id="i-std">
- <label class="f">Name<input id="i-name" name="name" required maxlength="60" value="${esc(o.name)}" placeholder="${once?'e.g. New laptop':'e.g. Salary'}"></label>
+function itemSheet(x,type){
+ const ed=!!x,o=x?{...x}:{id:uid(),type:type||'expense',name:'',cat:'',amount:'',freq:'monthly',start:today(),end:''};cur={kind:'items',o,label:'Recurring item'};
+ sheet(`<form><div class="sh"><h2>${ed?'Edit':'New'} recurring item</h2>${X}</div>
+ <div class="seg">${seg('type',[['income','Income'],['expense','Expense'],['investment','Investment']],o.type)}</div>
+ <label class="f">Name<input id="i-name" name="name" required maxlength="60" value="${esc(o.name)}" placeholder="e.g. Salary"></label>
  <div class="pair"><label class="f">Amount (KWD)<input id="i-amt" name="amount" type="number" inputmode="decimal" step="0.001" min="0.001" required value="${esc(o.amount)}"></label><label class="f" id="i-catw">Category<select id="i-cat" name="cat"></select></label></div>
- ${once?'':`<label class="f">Repeats<select id="i-freq" name="freq">${Object.entries(FREQ).filter(([k])=>k!=='once').map(([k,v])=>`<option value="${k}"${k===o.freq?' selected':''}>${v}</option>`).join('')}</select></label>`}
- <div class="pair"><label class="f"><span id="i-sl">First date</span><input id="i-start" name="start" type="date" required value="${esc(o.start)}"></label><label class="f" id="i-endw">End date <small>optional</small><input id="i-end" name="end" type="date" value="${esc(o.end)}"></label></div>
- <p class="hint" id="i-prev"></p>${ed?(()=>{const n=S.txns.filter(t=>t.itemId===o.id&&t.auto).length;return`<p class="hint">${n?`Saving updates the ${nEnt(n)} it already posted (amount, name and category). Dates no longer in the schedule are removed.`:'Nothing posted yet.'}</p>`})():once?'':'<p class="hint">Recurring income and expenses use fixed categories.</p>'}
- </div>
- ${canDef?`<div id="t-def" hidden>${defFields(today().slice(0,7),'')}<p class="hint">${DEF_HINT}</p></div>`:''}
+ <label class="f">Repeats<select id="i-freq" name="freq">${Object.entries(FREQ).filter(([k])=>k!=='once').map(([k,v])=>`<option value="${k}"${k===o.freq?' selected':''}>${v}</option>`).join('')}</select></label>
+ <div class="pair"><label class="f">First date<input id="i-start" name="start" type="date" required value="${esc(o.start)}"></label><label class="f">End date <small>optional</small><input id="i-end" name="end" type="date" value="${esc(o.end)}"></label></div>
+ <p class="hint" id="i-prev"></p>${ed?(()=>{const n=S.txns.filter(t=>t.itemId===o.id&&t.auto).length;return`<p class="hint">${n?`Saving updates the ${nEnt(n)} it already posted (amount, name and category). Dates no longer in the schedule are removed.`:'Nothing posted yet.'}</p>`})():'<p class="hint">Recurring income and expenses use fixed categories.</p>'}
  <div class="acts">${ed?'<button type="button" class="btn dan" data-a="del">Delete</button>':''}<button class="btn pri">Save</button></div></form>`,fd=>{
-  if(fd.get('type')==='deficit')return saveDef({id:uid()},fd,false);
-  const n={...o,type:fd.get('type'),name:String(fd.get('name')).trim(),amount:r3(+fd.get('amount')),cat:fd.get('type')==='investment'?'':String(fd.get('cat')||''),freq:once?'once':String(fd.get('freq')),start:vd(fd.get('start')),end:once?'':vd(fd.get('end'))};
+  const n={...o,type:fd.get('type'),name:String(fd.get('name')).trim(),amount:r3(+fd.get('amount')),cat:fd.get('type')==='investment'?'':String(fd.get('cat')||''),freq:String(fd.get('freq')),start:vd(fd.get('start')),end:vd(fd.get('end'))};
   if(!n.name||!(n.amount>0)||!n.start){toast('Fill in name, amount and date');return false}
   if(n.end&&n.end<n.start){toast('End date is before the first date');return false}
-  if(!once&&n.type!=='investment'&&!(n.type==='income'?REC_INC:REC_EXP).includes(n.cat)){toast('Choose a category');return false}
+  if(n.type!=='investment'&&!(n.type==='income'?REC_INC:REC_EXP).includes(n.cat)){toast('Choose a category');return false}
   upsert('items',n);const r=ed?syncItem(n):{upd:0,gone:0},p=postDue(),m=syncMsg(r,p);render();toast((ed?'Saved':'Added')+(m?', '+m:''));
  });
- const f=$('#sheet form'),upd=()=>{const t=f.type.value,fq=once?'once':f.freq.value,fixed=!once&&t!=='investment',cats=fixed?(t==='income'?REC_INC:REC_EXP):catsFor(t),cs=fixed||cats.includes(o.cat)||!o.cat||t!==o.type?cats:[o.cat,...cats],keep=cs.includes(f.cat.value)?f.cat.value:cs.includes(o.cat)?o.cat:'';
-  f.cat.innerHTML=(fixed&&!keep?'<option value="" selected disabled>Choose a category</option>':'')+cs.map(c=>`<option${c===keep?' selected':''}>${esc(c)}</option>`).join('');f.cat.required=fixed;$('#i-endw').hidden=once;$('#i-sl').textContent=once?'Date':'First date';$('#i-catw').hidden=t==='investment';
+ const f=$('#sheet form'),upd=()=>{const t=f.type.value,fq=f.freq.value,fixed=t!=='investment',cats=fixed?(t==='income'?REC_INC:REC_EXP):catsFor(t),cs=fixed||cats.includes(o.cat)||!o.cat||t!==o.type?cats:[o.cat,...cats],keep=cs.includes(f.cat.value)?f.cat.value:cs.includes(o.cat)?o.cat:'';
+  f.cat.innerHTML=(fixed&&!keep?'<option value="" selected disabled>Choose a category</option>':'')+cs.map(c=>`<option${c===keep?' selected':''}>${esc(c)}</option>`).join('');f.cat.required=fixed;$('#i-catw').hidden=t==='investment';
   const a=+f.amount.value||0,st=vd(f.start.value);let h='';
-  if(a&&st){if(once)h=`Posts once on ${dl(st)}. Counts under Extras in the forecast.`;else{const e=vd(f.end.value),cnt=e?occ({freq:fq,start:st,end:e},st,e).length:0;h=`About KWD ${fmt(a*PER[fq])} a month`+(e?`, ${cnt} payments ending ${dl(e)}.`:', with no end date.')}}
-  $('#i-prev').textContent=h;
-  if(canDef)defMode(t==='deficit','#i-std')};
+  if(a&&st){const e=vd(f.end.value),cnt=e?occ({freq:fq,start:st,end:e},st,e).length:0;h=`About KWD ${fmt(a*PER[fq])} a month`+(e?`, ${cnt} payments ending ${dl(e)}.`:', with no end date.')}
+  $('#i-prev').textContent=h};
  f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
 }
 function debtSheet(x){
@@ -1314,7 +1322,7 @@ function lockItemSheet(x){
  const it=S.items.find(t=>t.id===x.itemId);cur=null;
  sheet(`<div class="sh"><h2>${esc(x.note||'Entry')}</h2>${X}</div>
  <div class="pv"><div><span>Date</span><b>${dlf(x.date)}</b></div><div><span>Amount</span><b>${fmt(x.amount)}</b></div><div><span>Category</span><b>${esc(x.type==='investment'?'Investment':x.cat||'—')}</b></div></div>
- <p class="hint" style="margin-top:12px">🔒 Posted by ${esc(it?it.name:'an item')}. It can't be changed on its own: edit the item and every entry it posted follows. For a one-off difference in a month, add a one-time entry.</p>
+ <p class="hint" style="margin-top:12px">🔒 Posted by ${esc(it?it.name:'an item')}. It can't be changed on its own: edit the item and every entry it posted follows. For a one-off difference in a month, add an entry with +.</p>
  <div class="acts">${it?'<button type="button" class="btn pri" data-a="lk-item">Edit '+esc(it.name)+'</button>':''}</div>`);
  lkItem=it||null;
 }
@@ -1462,8 +1470,8 @@ async function exportPdf(ys){
 
 /* ---------- actions ---------- */
 const ACT={
- close,del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),adddef:()=>defSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'once-income':()=>itemSheet(null,'income','once'),'once-investment':()=>itemSheet(null,'investment','once'),'once-expense':()=>itemSheet(null,'expense','once'),
- fab:()=>view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='plan'?itemSheet(null,'expense','once'):view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
+ close,del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),adddef:()=>defSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
+ fab:()=>view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
  mprev:()=>{const lo=today().slice(0,4)+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
  keep:()=>{sample=false;saveAll();render();toast('Saved. Edit or delete the sample entries any time.')},
  fresh:()=>{S=empty();sample=false;render();startSheet()},
@@ -1473,7 +1481,7 @@ const ACT={
  copytpl:()=>copy('Month,Recurring in,Recurring out,Investments,Deficits,Extras,Cash end\n2025-01,2250,2140,250,80,-120,3200\n'),
  copyjson:()=>copy(JSON.stringify({app:'beizat',version:3,settings:S.settings,items:S.items,debts:S.debts,txns:S.txns,incs:S.incs,hist:S.hist,kids:S.kids}),$('#imp')),
  import:()=>{let d;try{d=JSON.parse($('#imp').value)}catch(e){toast('That is not valid backup JSON');return}if(!d||!Array.isArray(d.items)||!Array.isArray(d.txns)){toast('Backup is missing items or transactions');return}
-  confirmSheet('Replace your data?',`This replaces everything with the backup: ${d.items.length} plan items, ${(d.debts||[]).length} debts, ${d.txns.length} transactions ${(d.incs||[]).length} incentive months and ${(d.hist||[]).length} past-year months.`,'Replace',()=>{if(!sample)wipeAll();S=norm(d);sample=false;saveAll();postDue();render();toast('Backup restored')})},
+  confirmSheet('Replace your data?',`This replaces everything with the backup: ${d.items.length} items, ${(d.debts||[]).length} debts, ${d.txns.length} transactions ${(d.incs||[]).length} incentive months and ${(d.hist||[]).length} past-year months.`,'Replace',()=>{if(!sample)wipeAll();S=norm(d);convertOnce();sample=false;saveAll();postDue();render();toast('Backup restored')})},
  erase:()=>confirmSheet('Erase all data?','Every plan item, debt and transaction is deleted. Copy a backup first if you might want it back.','Erase everything',()=>{if(!sample)wipeAll();S=empty();sample=false;render();startSheet()}),
  signout:()=>MeshariAuth.signOut(),
 };
@@ -1511,7 +1519,7 @@ function render(){
  $$('.view').forEach(s=>s.hidden=gate?s.id!=='v-signin':s.id!=='v-'+view);
  $('#nav').hidden=gate;$('#gear').hidden=gate;
  $('#fab').hidden=gate||view==='setup'||view==='debt'||view==='more'||view==='past'||mode==='loading';
- $('#fab').setAttribute('aria-label',view==='kids'?'Add expense':view==='incentives'?'Add incentive':view==='plan'?'Add one-time item':view==='recurring'?'Add recurring item':view==='debts'?'Add debt':'Add entry');
+ $('#fab').setAttribute('aria-label',view==='kids'?'Add expense':view==='incentives'?'Add incentive':view==='recurring'?'Add recurring item':view==='debts'?'Add debt':'Add entry');
  if(mode==='loading')return;
  if(gate){rSignin();return}
  reanchor();
