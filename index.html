@@ -51,6 +51,8 @@ button,input,select,textarea{font:inherit;color:inherit}
  <symbol id="i-inv" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-3M11 16.5v-6M15 16.5v-4.5M4.5 10l5-5 3.5 3L19 2.5M15.5 2.5H19V6"/></symbol>
  <symbol id="i-arch" viewBox="0 0 24 24"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4"/></symbol>
  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5zM13 20v-6h6M8.5 8.5h7M8.5 12h3"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3.5h6l-1 6 3.5 4h-11l3.5-4zM12 13.5V21"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg>
 <style>
@@ -81,6 +83,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <nav class="nav" id="nav">
    <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24"><path d="M4 4h6v9H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 17h6v3H4z"/></svg><span>Overview</span></a>
    <a href="#forecast" data-v="forecast"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg><span>Forecast</span></a>
+   <a href="#notes" data-v="notes"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg><span>Notes</span></a>
    <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>More</span></a>
   </nav>
  </div>
@@ -316,6 +319,29 @@ a.tx{color:inherit;text-decoration:none}
 <section class="view" id="v-debts" hidden></section>
 <section class="view" id="v-debt" hidden></section>
 <section class="view" id="v-kids" hidden></section>
+<style>
+.nh{font-size:14px;font-weight:600;color:var(--mute);margin:22px 0 10px}
+.vh+.nh{margin-top:0}
+.nl{display:grid;gap:10px}
+@media(min-width:760px){.nl{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.nb{display:block;width:100%;text-align:start;background:var(--panel);border:1px solid transparent;border-radius:16px;padding:14px 16px;cursor:pointer;overflow-wrap:anywhere}
+.nb:hover{border-color:var(--mute)}
+.nb .nt{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nb b{font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.nb .np{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--mute);font-size:14px}
+.nb small{display:block;margin-top:2px;color:var(--mute);font-size:13px}
+.pin{width:18px;height:18px;flex:none;fill:var(--gold);stroke:light-dark(#0b0b0b,#d4af37);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ne{display:grid;justify-items:center;gap:10px;text-align:center;padding-top:9vh}
+.ne .ni{width:60px;height:60px;display:grid;place-items:center;border-radius:16px;background:var(--gold)}
+.ne .ni svg{width:28px;height:28px;fill:none;stroke:#0b0b0b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ne h2{font:800 20px/1.2 Figtree,sans-serif;margin-top:8px}
+.ne p{max-width:290px;color:var(--mute);font-size:15px;text-wrap:balance}
+.f textarea.nta{height:clamp(170px,42svh,460px);line-height:1.5;resize:none}
+.pt1{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:14px;padding:0 14px;border-radius:12px;background:var(--panel);font-weight:600;cursor:pointer}
+.pt1 span{flex:1}
+.pt1 input{width:22px;height:22px;margin:0;accent-color:var(--pri)}
+</style>
+<section class="view" id="v-notes" hidden></section>
 
 <style>
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -433,13 +459,13 @@ const FREQ={once:'One-time',weekly:'Weekly',monthly:'Monthly',quarterly:'Quarter
 const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
-const KINDS=['items','debts','txns','incs','hist'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.7.0';
+const KINDS=['items','debts','txns','incs','hist','notes'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.8.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2'];
 const SQL=`create table if not exists public.beizat_records (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('settings','items','debts','txns','incs','hist')),
+  kind text not null check (kind in ('settings','items','debts','txns','incs','hist','kids','notes')),
   id text not null,
   data jsonb not null,
   updated_at timestamptz not null default now(),
@@ -457,7 +483,7 @@ const ICON={arch:'arch',investment:'inv',income:'inc',expense:'exp',debt:'debt',
 const catsFor=t=>t==='income'?S.settings.inc:t==='investment'?[]:S.settings.exp;
 const tile=(k,rec)=>`<span class="ti ${k}"><svg><use href="#i-${ICON[k]}"/></svg>${rec?'<i class="rb" aria-hidden="true"><svg><use href="#i-rec"/></svg></i>':''}</span>`;
 
-function empty(){return{settings:{id:'settings',opening:0,start:today().slice(0,7)+'-01',lowCash:3000,inc:['Salary','Bonus','Investment income','Business income','Gifts received','Other income'],exp:['Housing','Utilities','Groceries','Pocket money','Dining','Transport','Family','Health','Education','Shopping','Travel','Subscriptions','Gifts and charity','Other']},items:[],debts:[],txns:[],incs:[],hist:[],kids:{id:'main',kids:[],exps:[]}}}
+function empty(){return{settings:{id:'settings',opening:0,start:today().slice(0,7)+'-01',lowCash:3000,inc:['Salary','Bonus','Investment income','Business income','Gifts received','Other income'],exp:['Housing','Utilities','Groceries','Pocket money','Dining','Transport','Family','Health','Education','Shopping','Travel','Subscriptions','Gifts and charity','Other']},items:[],debts:[],txns:[],incs:[],hist:[],notes:[],kids:{id:'main',kids:[],exps:[]}}}
 function sampleData(){
  const s=empty(),m0=addM(today().slice(0,7)+'-01',-2,1),ym=(n,d)=>addM(m0,n,d);
  s.settings.opening=8500;s.settings.start=m0;
@@ -505,6 +531,7 @@ function norm(L){
  s.settings.lowCash=st.lowCash===undefined||st.lowCash===''?3000:Math.max(0,+st.lowCash||0);
  s.hist=(L.hist||[]).filter(o=>o&&/^\d{4}-\d{2}$/.test(String(o.m||o.id))).map(o=>{const m=String(o.m||o.id),x={id:m,m};for(const[c]of HCOL)x[c]=c==='cash'?(o.cash===null||o.cash===undefined||o.cash===''?null:+o.cash||0):c==='def'?Math.abs(+o.def||0):+o[c]||0;return x});
  s.incs=(L.incs||[]).filter(o=>o&&/^\d{4}-\d{2}$/.test(String(o.m||o.id))).map(o=>{const m=String(o.m||o.id),x={id:m,m};for(const[t]of ITY)x[t]=Math.max(0,+o[t]||0);return x});
+ s.notes=(L.notes||[]).filter(o=>o&&o.id).map(o=>({id:String(o.id),title:String(o.title||''),body:String(o.body||''),pin:o.pin?1:0,at:isNaN(Date.parse(o.at))?new Date().toISOString():String(o.at)}));
  const kb=Array.isArray(L.kids)?L.kids[0]:L.kids;s.kids={id:'main',kids:(kb&&Array.isArray(kb.kids)?kb.kids:[]).filter(k=>k&&k.id).map(k=>({id:String(k.id),name:String(k.name||'')})),exps:(kb&&Array.isArray(kb.exps)?kb.exps:[]).filter(e=>e&&e.id).map(e=>({id:String(e.id),name:String(e.name||''),amts:Object.fromEntries(Object.entries(e.amts||{}).map(([k,v])=>[k,+v||0]).filter(([,v])=>v))}))};
  return s;
 }
@@ -678,7 +705,7 @@ async function sbStore(){
  const{data:{session}}=await sbc.auth.getSession();if(!session)throw new Error('Not signed in');
  const rows=[];
  for(let from=0;;from+=1000){const{data,error}=await sbc.from(TBL).select('kind,id,data').order('kind').order('id').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
- const L={settings:null,items:[],debts:[],txns:[],incs:[],hist:[],kids:[]};for(const r of rows){if(r.kind==='settings')L.settings=r.data;else if(L[r.kind])L[r.kind].push(r.data)}
+ const L={settings:null,items:[],debts:[],txns:[],incs:[],hist:[],notes:[],kids:[]};for(const r of rows){if(r.kind==='settings')L.settings=r.data;else if(L[r.kind])L[r.kind].push(r.data)}
  const u=session.user.id;
  return{name:'supabase',L,email:session.user.email,
   put:async(k,o)=>{const{error}=await sbc.from(TBL).upsert({user_id:u,kind:k,id:k==='settings'?'settings':o.id,data:o,updated_at:new Date().toISOString()});if(error)throw error},
@@ -689,7 +716,7 @@ async function boot(){
  let st;
  try{st=await sbStore()}catch(e){console.error(e);store=null;mode='offline';render();return}
  store=st;
- const L=store.L,isEmpty=!L.settings&&!L.items.length&&!L.debts.length&&!L.txns.length&&!(L.incs||[]).length&&!(L.hist||[]).length;
+ const L=store.L,isEmpty=!L.settings&&!L.items.length&&!L.debts.length&&!L.txns.length&&!(L.incs||[]).length&&!(L.hist||[]).length&&!(L.notes||[]).length;
  if(isEmpty){S=sampleData();sample=true;autopost()}
  else{
   const raw=JSON.stringify(L.debts||[])+JSON.stringify(L.txns||[]);S=norm(L);sample=false;
@@ -1278,6 +1305,46 @@ async function copy(text,fallbackEl){try{await navigator.clipboard.writeText(tex
 
 
 
+/* ---------- notes ----------
+   Free text only: nothing here touches cash or the forecast. A box takes the direction of its first letter (Arabic from the right). */
+const nRtl=t=>{const m=/[A-Za-z\u00c0-\u024f\u0590-\u08ff\ufb1d-\ufefc]/.exec(t);return!!m&&m[0]>='\u0590'};
+const nDay=o=>ds(new Date(o.at));
+function noteBox(o){
+ let t=o.title,p=o.body.trim();if(!t){const i=p.indexOf('\n');t=i<0?p:p.slice(0,i);p=i<0?'':p.slice(i+1).trim()}
+ return`<button class="nb" data-nt="${esc(o.id)}" dir="${nRtl(t+p)?'rtl':'ltr'}"><span class="nt"><b dir="auto">${esc(t)}</b>${o.pin?'<svg class="pin" role="img" aria-label="Pinned"><use href="#i-pin"/></svg>':''}</span>${p?`<span class="np" dir="auto">${esc(p)}</span>`:''}<small><bdi dir="ltr">Edited ${dl(nDay(o))}</bdi></small></button>`;
+}
+function rNotes(){
+ const a=[...S.notes].sort((x,y)=>y.at.localeCompare(x.at)),P=a.filter(o=>o.pin),R=a.filter(o=>!o.pin),L=l=>`<div class="nl">${l.map(noteBox).join('')}</div>`;
+ $('#v-notes').innerHTML='<div class="vh"><h1>Notes</h1></div>'+(!a.length?`<div class="ne"><span class="ni"><svg aria-hidden="true"><use href="#i-note"/></svg></span><h2>No notes yet</h2><p>Keep anything about your money that is not a number: questions, what was agreed, where papers are.</p><button class="btn pri" data-a="n-add">Add your first note</button><p style="font-size:14px;margin-top:8px">Notes never change your cash or forecast. Do not keep passwords or card numbers here.</p></div>`
+  :(P.length?`<h2 class="nh">Pinned</h2>${L(P)}`:'')+(R.length?(P.length?'<h2 class="nh">All notes</h2>':'')+L(R):''));
+}
+let nCur=null;
+const nForm=()=>$('#ov').classList.contains('on')?$('#sheet form.nf'):null;
+const nVals=f=>({title:f.title.value.trim(),body:f.body.value.replace(/\s+$/,''),pin:f.pin.checked?1:0});
+const nDirty=()=>{const f=nForm();if(!f)return false;const v=nVals(f),o=nCur||{title:'',body:'',pin:0};return v.title!==o.title||v.body!==o.body.replace(/\s+$/,'')||(!!nCur&&v.pin!==o.pin)};
+function nSave(f){
+ const v=nVals(f);if(!v.title&&!v.body.trim()){toast('Write something first');return false}
+ const o=nCur,same=o&&o.title===v.title&&o.body.replace(/\s+$/,'')===v.body;
+ upsert('notes',{id:o?o.id:uid(),...v,at:same?o.at:new Date().toISOString()});nCur=null;render();toast(o?'Saved':'Note added');
+}
+function noteSheet(o){
+ cur=null;nCur=o||null;
+ sheet(`<form class="nf"><div class="sh"><h2>${o?'Edit note':'Add note'}</h2>${X}</div>
+ <label class="f"><span>Title <small>(optional)</small></span><input name="title" dir="auto" maxlength="80" autocomplete="off" value="${esc(o?o.title:'')}"></label>
+ <label class="f">Note<textarea class="nta" name="body" dir="auto" maxlength="20000"></textarea></label>
+ <label class="pt1"><svg class="pin" aria-hidden="true"><use href="#i-pin"/></svg><span>Pin to the top</span><input type="checkbox" name="pin"${o&&o.pin?' checked':''}></label>
+ ${o?`<p class="hint">Last edited ${dlf(nDay(o))}</p>`:''}
+ <div class="acts"${o?' style="justify-content:space-between"':''}>${o?'<button type="button" class="btn dan" data-a="n-del">Delete</button>':''}<button class="btn pri">Save</button></div></form>`,(fd,f)=>nSave(f));
+ $('#sheet form.nf').body.value=o?o.body:'';
+}
+function nDel(){const o=nCur;if(!o)return;close();nCur=null;S.notes=S.notes.filter(x=>x.id!==o.id);remove('notes',o.id);render();toast('Note deleted',()=>{upsert('notes',o);render()})}
+// Closing a note with unsaved text asks first, so a stray tap outside the sheet can't lose it
+function askClose(){
+ if(!nDirty()){close();return}
+ const f=nForm();if(!$('#n-q')){const p=document.createElement('div');p.className='warn';p.id='n-q';p.setAttribute('role','alert');p.innerHTML='This note is not saved. <button type="button" class="link" data-a="n-drop">Close without saving</button>';f.querySelector('.acts').before(p);f.addEventListener('input',()=>p.remove(),{once:true})}
+ $('#n-q').scrollIntoView({block:'nearest'});
+}
+
 /* ---------- kids budgeting ---------- */
 const KB=()=>{if(!S.kids)S.kids={id:'main',kids:[],exps:[]};return S.kids};
 const kAmt=(e,k)=>+(e.amts&&e.amts[k.id])||0;
@@ -1577,8 +1644,8 @@ async function exportPdf(ys){
 
 /* ---------- actions ---------- */
 const ACT={
- close,del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
- fab:()=>view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
+ close:()=>askClose(),'n-add':()=>noteSheet(),'n-del':nDel,'n-drop':()=>close(),del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
+ fab:()=>view==='notes'?noteSheet():view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
  mprev:()=>{const lo=openY()+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
  keep:()=>{sample=false;saveAll();render();toast('Saved. Edit or delete the sample entries any time.')},
  fresh:()=>{S=empty();sample=false;render();startSheet()},
@@ -1586,15 +1653,16 @@ const ACT={
  devices:()=>MeshariAuth.openDevices(),
  copysql:()=>copy(SQL),
  copytpl:()=>copy('Month,Recurring in,Recurring out,Investments,Deficits,Extras,Cash end\n2025-01,2250,2140,250,80,-120,3200\n'),
- copyjson:()=>copy(JSON.stringify({app:'beizat',version:3,settings:S.settings,items:S.items,debts:S.debts,txns:S.txns,incs:S.incs,hist:S.hist,kids:S.kids}),$('#imp')),
+ copyjson:()=>copy(JSON.stringify({app:'beizat',version:3,settings:S.settings,items:S.items,debts:S.debts,txns:S.txns,incs:S.incs,hist:S.hist,notes:S.notes,kids:S.kids}),$('#imp')),
  import:()=>{let d;try{d=JSON.parse($('#imp').value)}catch(e){toast('That is not valid backup JSON');return}if(!d||!Array.isArray(d.items)||!Array.isArray(d.txns)){toast('Backup is missing items or transactions');return}
-  confirmSheet('Replace your data?',`This replaces everything with the backup: ${d.items.length} items, ${(d.debts||[]).length} debts, ${d.txns.length} transactions ${(d.incs||[]).length} incentive months and ${(d.hist||[]).length} past-year months.`,'Replace',()=>{if(!sample)wipeAll();S=norm(d);convertOnce();sample=false;saveAll();postDue();render();toast('Backup restored')})},
- erase:()=>confirmSheet('Erase all data?','Every recurring item, debt and transaction is deleted. Copy a backup first if you might want it back.','Erase everything',()=>{if(!sample)wipeAll();S=empty();sample=false;render();startSheet()}),
+  const hn=Array.isArray(d.notes);
+  confirmSheet('Replace your data?',`This replaces everything with the backup: ${d.items.length} items, ${(d.debts||[]).length} debts, ${d.txns.length} transactions ${(d.incs||[]).length} incentive months and ${(d.hist||[]).length} past-year months${hn?` and ${d.notes.length} notes`:''}.${!hn&&S.notes.length?' This backup is from before Notes, so your current notes stay.':''}`,'Replace',()=>{if(!hn)d.notes=S.notes;if(!sample)wipeAll();S=norm(d);convertOnce();sample=false;saveAll();postDue();render();toast('Backup restored')})},
+ erase:()=>confirmSheet('Erase all data?','Every recurring item, debt, transaction and note is deleted. Copy a backup first if you might want it back.','Erase everything',()=>{if(!sample)wipeAll();S=empty();sample=false;render();startSheet()}),
  signout:()=>MeshariAuth.signOut(),
 };
 document.addEventListener('click',e=>{
  const pop=$('#pop');if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('[data-x]'))hidePop();
- const b=e.target.closest('[data-a],[data-tx],[data-it],[data-db],[data-f],[data-iy],[data-ic],[data-x],[data-py],[data-kid],[data-kexp],[data-dev]');if(!b)return;
+ const b=e.target.closest('[data-a],[data-tx],[data-it],[data-db],[data-f],[data-iy],[data-ic],[data-x],[data-py],[data-kid],[data-kexp],[data-dev],[data-nt]');if(!b)return;
  const d=b.dataset;
  if(d.x){const r=(d.x[0]==='a'?lastA:lastF)[+d.x.slice(1)];if(r){if(!pop.contains(b)&&pop._for===b)hidePop();else if(d.c&&BRK_T[d.c])showPop(b,brkPop(r,d.c,d.x[0]==='d'?'f'+d.x.slice(1):d.x),BRK_T[d.c]+' detail');else if(d.x[0]==='d')showPop(b,debtPop(r),'Debt end detail');else showPop(b,extrasPop(r),'Extras detail')}return}
  if(d.py){pastYear=d.py;rPast();return}
@@ -1603,14 +1671,15 @@ document.addEventListener('click',e=>{
  if(d.tx){const x=S.txns.find(t=>t.id===d.tx)||(view==='overview'?monthRows(actMonth).find(t=>t.id===d.tx):null);if(x)(x.debtId&&x.auto?lockSheet:x.itemId&&x.auto?lockItemSheet:x.type==='deficit'?defSheet:isMatch(x)?reconSheet:txSheet)(x);return}
  if(d.it){const x=S.items.find(t=>t.id===d.it);if(x)itemSheet(x);return}
  if(b.dataset.dev){const dd=curDebt(),v=dd&&(dd.ev||[]).find(x=>x.id===b.dataset.dev);if(v)EVS[v.type](dd,v);return}
+ if(d.nt){const x=S.notes.find(n=>n.id===d.nt);if(x)noteSheet(x);return}
  if(b.dataset.kid){const x=KB().kids.find(k=>k.id===b.dataset.kid);if(x)kKidSheet(x);return}
  if(b.dataset.kexp){const x=KB().exps.find(k=>k.id===b.dataset.kexp);if(x)kExpSheet(x);return}
  if(d.db){location.hash='debt/'+encodeURIComponent(d.db);return}
  if(d.f){actFilter=d.f;rActivity();return}
  if(ACT[d.a]){e.preventDefault();ACT[d.a](b)}
 });
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePop();close()}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')askClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePop();askClose()}});
 
 /* ---------- fixed heading row ----------
    Every .tbw table gets a copy of its heading row that sticks under the top bar while the page scrolls.
@@ -1630,7 +1699,7 @@ new MutationObserver(fixHeads).observe(document.body,{childList:true,subtree:tru
 {const hd=$('.hd'),f=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');new ResizeObserver(f).observe(hd);f()}
 
 /* ---------- render ---------- */
-const VIEWS={overview:rOverview,forecast:rForecast,more:rMore,recurring:rRecurring,debt:rDebt,kids:rKids,incentives:rIncentives,past:rPast,debts:rDebts,setup:rSetup},GROUP={recurring:'more',incentives:'more',past:'more',debts:'more',debt:'more',kids:'more',setup:'more'};
+const VIEWS={overview:rOverview,forecast:rForecast,notes:rNotes,more:rMore,recurring:rRecurring,debt:rDebt,kids:rKids,incentives:rIncentives,past:rPast,debts:rDebts,setup:rSetup},GROUP={recurring:'more',incentives:'more',past:'more',debts:'more',debt:'more',kids:'more',setup:'more'};
 function render(){
  ros.forEach(r=>r.disconnect());ros=[];
  const chip=$('#chip'),nm=store&&store.name;
@@ -1643,15 +1712,15 @@ function render(){
  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(GROUP[view]||view)));$('#gear').classList.toggle('on',view==='setup');
  $$('.view').forEach(s=>s.hidden=gate?s.id!=='v-signin':s.id!=='v-'+view);
  $('#nav').hidden=gate;$('#gear').hidden=gate;
- $('#fab').hidden=gate||view==='setup'||view==='debt'||view==='more'||view==='past'||mode==='loading';
- $('#fab').setAttribute('aria-label',view==='kids'?'Add expense':view==='incentives'?'Add incentive':view==='recurring'?'Add recurring item':view==='debts'?'Add debt':'Add entry');
+ $('#fab').hidden=gate||view==='setup'||view==='debt'||view==='more'||view==='past'||(view==='notes'&&!S.notes.length)||mode==='loading';
+ $('#fab').setAttribute('aria-label',view==='notes'?'Add note':view==='kids'?'Add expense':view==='incentives'?'Add incentive':view==='recurring'?'Add recurring item':view==='debts'?'Add debt':'Add entry');
  if(mode==='loading')return;
  if(gate){rSignin();return}
  reanchor();
  VIEWS[view]();
 }
 let debtId='';const pick=h=>{if(h.startsWith('debt/')){debtId=decodeURIComponent(h.slice(5));return'debt'}return VIEWS[h]?h:'overview'};
-function route(){view=pick(location.hash.slice(1));close();hidePop();render();window.scrollTo(0,0)}
+function route(){if(nDirty())nSave(nForm());view=pick(location.hash.slice(1));close();hidePop();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='ready'){const n=postDue();if(n)render()}});
 view=pick(location.hash.slice(1));
