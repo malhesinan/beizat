@@ -76,7 +76,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   <a class="icon" id="gear" href="#setup" aria-label="Setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></a>
   <nav class="nav" id="nav">
    <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24"><path d="M4 4h6v9H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 17h6v3H4z"/></svg><span>Overview</span></a>
-   <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Plan</span></a>
    <a href="#forecast" data-v="forecast"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg><span>Forecast</span></a>
    <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>More</span></a>
   </nav>
@@ -206,7 +205,6 @@ a.mt:hover{border-color:var(--mute)}
 .mt small{color:var(--mute);font-size:14px}
 .mt.soon{opacity:.7}
 </style>
-<section class="view" id="v-plan" hidden></section>
 <section class="view" id="v-recurring" hidden></section>
 <section class="view" id="v-more" hidden></section>
 <style>
@@ -424,7 +422,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.5.0';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.6.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2'];
 const SQL=`create table if not exists public.beizat_records (
@@ -572,7 +570,10 @@ function autopost(){const add=dueEntries(S.settings.start,today());S.txns.push(.
 function monthRows(k){const n=addD(today(),1),a=[k+'-01',n,S.settings.start].sort()[2],b=mEnd(k);return live().filter(x=>x.date.startsWith(k)).concat(a<=b?dueEntries(a,b):[])}
 const xName=x=>x.type==='adjust'?'Balance adjustment':(x.note||x.cat||'Entry');
 function monthAct(k,upto){const o={rin:0,rout:0,rinv:0,def:0,ext:0,xd:[]};for(const x of live())if(x.date.startsWith(k)&&(!upto||x.date<=upto)){const c=cls(x);if(c==='def')o.def-=x.amount;else if(c==='ext'){o.ext+=sgn(x)*x.amount;o.xd.push({n:xName(x),d:x.date,a:sgn(x)*x.amount})}else o[c]+=x.amount}return o}
-function avgDef(){const cm=today().slice(0,7),st=S.settings.start.slice(0,7);let t=0,n=0;for(let i=1;i<=12;i++){const k=addM(cm+'-01',-i,1).slice(0,7);if(k<st)break;n++;t+=live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).reduce((a,x)=>a+x.amount,0)}return{avg:n?r3(t/n):0,n}}
+// Average monthly deficit over the last 12 months, this month included. Months before tracking started
+// come from Past years; a month with no data at all is left out of the average.
+function avgDef(){const cm=today().slice(0,7),ms=[];for(let i=11;i>=0;i--){const k=addM(cm+'-01',-i,1).slice(0,7),r=archRow(k);if(!r.empty)ms.push([k,k<S.settings.start.slice(0,7)?-r.def:live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).reduce((a,x)=>a+x.amount,0)])}
+ const n=ms.length;return{avg:n?r3(ms.reduce((a,m)=>a+m[1],0)/n):0,n,from:n?ms[0][0]:'',to:cm}}
 function forecast(){
  const t=today(),cm=t.slice(0,7),rows=[],dd=S.debts.map(d=>{const P=plan(d);return{d,left:debtLeft(d),s:futSched(d),x:futEx(d),sd:P.settled&&P.settled.date>t?P.settled.date:''}}),fut=live().filter(x=>x.date>t),a=monthAct(cm,t);
  let cash=cashAt(t);
@@ -757,21 +758,6 @@ function itemRow(i){
 }
 const back='<a class="back" href="#more">‹ More</a>';
 const recNow=()=>{const t=today(),rec=S.items.filter(i=>i.freq!=='once'),done=i=>!!(i.end&&i.end<t),mo=ty=>rec.filter(i=>i.type===ty&&!done(i)).reduce((a,i)=>a+i.amount*PER[i.freq],0),mi=mo('income'),me=mo('expense'),mv=mo('investment'),md=S.debts.reduce((a,d)=>a+nextInst(d),0);return{rec,done,mi,me,mv,md,net:mi-me-md-mv}};
-function rPlan(){
- const t=today(),cm=t.slice(0,7),up=live().filter(x=>x.date>t&&x.type!=='deficit'&&x.type!=='adjust').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)),ahead=ty=>up.filter(x=>x.type===ty).reduce((a,x)=>a+x.amount,0);
- const defs=live().filter(x=>x.type==='deficit').sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),dThis=defs.filter(x=>x.date.startsWith(cm)).reduce((a,x)=>a+x.amount,0),ad=avgDef();
- const ug={};up.forEach(x=>{const k=x.date.slice(0,7);(ug[k]=ug[k]||[]).push(x)});
- const uks=Object.keys(ug).sort(),ugrp=k=>{const n=r3(ug[k].reduce((a,x)=>a+sgn(x)*x.amount,0));return`<div class="dm"><div class="dmh"><b>${ml(k)}</b><span class="amt ${n>0?'inc':''}">${n>0?'+':''}${fmt(n)}</span></div>${ug[k].map(x=>rowTx(x,1)).join('')}</div>`};
- const g={};defs.forEach(x=>{const k=x.date.slice(0,7);(g[k]=g[k]||[]).push(x)});
- const cut=addM(cm+'-01',-11,1).slice(0,7),ks=Object.keys(g).sort().reverse(),grp=k=>`<div class="dm"><div class="dmh"><b>${ml(k)}</b>${k>cm?'<em class="tag">Planned</em>':''}<span class="amt">${fmt(-g[k].reduce((a,x)=>a+x.amount,0))}</span></div>${g[k].map(rowTx).join('')}</div>`;
- const recent=ks.filter(k=>k>=t.slice(0,4)+'-01');
- $('#v-plan').innerHTML=`
- <div class="vh"><h1>Plan</h1><p class="sub">Everything dated after today. Add an entry with + and pick any date: until then it is planned and counts in the forecast, and on that day it counts in cash.</p></div>
- <div class="figs"><div><p class="lab">Income ahead</p><p class="n inc">${fmt(ahead('income'))}</p></div><div><p class="lab">Expenses ahead</p><p class="n">${fmt(ahead('expense'))}</p></div><div><p class="lab">Investments ahead</p><p class="n invc">${fmt(ahead('investment'))}</p></div><div><p class="lab">Deficits this month</p><p class="n">${fmt(dThis)}</p></div><div><p class="lab">Average monthly deficit</p><p class="n">${fmt(ad.avg)}</p><p class="hint" style="margin:0">${ad.n?'Last '+ad.n+' full month'+(ad.n>1?'s':''):'No full month yet'}</p></div></div>
- <div class="card" style="margin-top:16px"><div class="ch"><h2>Upcoming entries</h2><button class="btn sm" data-a="add-entry">Add</button></div><p class="hint" style="margin:0 0 4px">Income, expenses and investments dated after today. Tap one to change or delete it.</p>${uks.length?uks.map(ugrp).join(''):'<p class="empty">Nothing planned. Tap Add and pick a future date.</p>'}</div>
- <div class="card" style="margin-top:16px"><div class="ch"><h2>Monthly deficits</h2><button class="btn sm" data-a="adddef">Register deficit</button></div><p class="hint" style="margin:0 0 4px">Money taken from savings to cover pocket money when a month runs short. Register a future month to plan for it.</p>
-  ${recent.length?recent.map(grp).join(''):'<p class="empty">No deficits registered this year.</p>'}<p class="hint">Earlier years are in <a href="#past">Past years</a>.</p></div>`;
-}
 function rRecurring(){
  const R0=recNow(),L={income:['Income','income'],expense:['Expenses','expense'],investment:['Investments','investment']};
  const list=ty=>{const its=R0.rec.filter(i=>i.type===ty),a=its.filter(i=>!R0.done(i)).sort((x,y)=>y.amount*PER[y.freq]-x.amount*PER[x.freq]||x.start.localeCompare(y.start)),p=its.filter(i=>R0.done(i)&&i.end>=today().slice(0,4)+'-01-01');
@@ -789,7 +775,7 @@ function rRecurring(){
 function rIncentives(){
  $('#v-incentives').innerHTML=`${back}<div id="incsum"></div>
  <div class="sec"><div class="vh2"><h2>Monthly details</h2></div><div class="ychips" id="ychips"></div><div id="incgrid"></div>
- <p class="hint">Tap any amount to change it, move it to another type or month, or delete it. Tap an empty cell, or +, to add one. Months from your tracking start on count as income in cash and the forecast, so don't also add them in Plan or Recurring.</p></div>`;
+ <p class="hint">Tap any amount to change it, move it to another type or month, or delete it. Tap an empty cell, or +, to add one. Months from your tracking start on count as income in cash and the forecast, so don't also add them with + or in Recurring.</p></div>`;
  rIncSum();rIncGrid();
  const ro=new ResizeObserver(()=>incAlign());$$('#inctot tbody tr:first-child td').forEach(c=>ro.observe(c));ros.push(ro);
 }
@@ -929,16 +915,16 @@ function rMore(){
  </div>`;
 }
 function rForecast(){
- const t=today(),cm=t.slice(0,7),c0=cashAt(t),d0=totDebt(),W=fcWin(),{P:PA,F}=fcRows(),A=PA.concat(F),lo=F.reduce((m,r)=>r.cash<m.cash?r:m,F[0]),free=debtFree(),avg=F.reduce((a,r)=>a+r.mnet,0)/F.length,F12=forecast()[11];
+ const t=today(),cm=t.slice(0,7),c0=cashAt(t),d0=totDebt(),W=fcWin(),{P:PA,F}=fcRows(),A=PA.concat(F),lo=F.reduce((m,r)=>r.cash<m.cash?r:m,F[0]),ad=avgDef(),avg=F.reduce((a,r)=>a+r.mnet,0)/F.length,F12=forecast()[11];
  lastF=A;const lc=+S.settings.lowCash||0;
  $('#v-forecast').innerHTML=`
- <div class="figs fx"><div><p class="lab">Cash in 12 months</p><p class="n">${f0(F12.cash)}</p></div><div><p class="lab">Lowest month end</p><p class="n ${lo.cash<0?'neg':''}">${f0(lo.cash)}</p><p class="hint" style="margin:0">${ml(lo.k)}</p></div><div><p class="lab">Average monthly net</p><p class="n ${avg<0?'neg':''}">${f0(avg)}</p><p class="hint" style="margin:0">${ml(F[0].k)} to ${ml(F[F.length-1].k)}</p></div><div><p class="lab">Debt-free</p><p class="n">${free||(d0>0?'Not scheduled':'Now')}</p></div></div>
+ <div class="figs fx"><div><p class="lab">Cash in 12 months</p><p class="n">${f0(F12.cash)}</p></div><div><p class="lab">Lowest month end</p><p class="n ${lo.cash<0?'neg':''}">${f0(lo.cash)}</p><p class="hint" style="margin:0">${ml(lo.k)}</p></div><div><p class="lab">Average monthly net</p><p class="n ${avg<0?'neg':''}">${f0(avg)}</p><p class="hint" style="margin:0">${ml(F[0].k)} to ${ml(F[F.length-1].k)}</p></div><div><p class="lab">Average monthly deficit</p><p class="n">${f0(ad.avg)}</p><p class="hint" style="margin:0">${ad.n>1?ml(ad.from)+' to '+ml(ad.to):'This month'}</p></div></div>
  ${chartBlock('ffig',1)}
  <div class="sec"><div class="vh2"><h2>Month by month, ${W.y0}–${W.y1}</h2></div>
  <div class="tbw"><table class="tb"><thead><tr><th>Month</th><th>Recurring in</th><th>Recurring out</th><th>Investments</th><th>Net</th><th>Incentives</th><th>Deficits</th><th>Extras</th><th>Monthly net</th><th>Cash end</th><th>Debt end</th></tr></thead><tbody>
  ${A.map((r,i)=>`<tr class="${r.k.endsWith('-01')&&i?'jan':''}${r.past?' act':''}"><td>${ml(r.k)}${r.past?' <small>actual</small>':r.k===cm?' <small>incl. actuals</small>':''}</td>${rowCells(r,'f'+i,lc)}<td>${r.debt===null||r.debt===undefined?'—':debtRows(r).length?`<button class="xb" data-x="d${i}">${f0(r.debt)}</button>`:f0(r.debt)}</td></tr>`).join('')}
  </tbody></table></div>
- <div class="defs"><p><b>Which years.</b> This year and the next two. From January to March, last year and this year and next year, so the year that just ended stays in view.</p><p><b>Actual</b> months that have ended, from your entries (or from Past years before tracking started). The rest is forecast.</p><p><b>Whole dinars.</b> Figures are rounded, so a total can differ from its parts by 1.</p><p><b>Net</b> recurring income minus recurring expenses (debt installments included) minus recurring investments.</p><p><b>Deficits</b> money taken from savings to cover pocket money, as registered in Plan.</p><p><b>Extras</b> entries you add with + (income minus expenses and investments), plus any balance adjustments. Entries dated after today are planned and count in their month.</p><p><b>Incentives</b> the month's total from Historical incentives.</p><p><b>Monthly net</b> Net + Incentives + Deficits + Extras.</p><p><b>Tap any underlined figure</b> to see what it is made of. Cash end below ${f0(lc)} is shown in red.</p></div></div>`;
+ <div class="defs"><p><b>Which years.</b> This year and the next two. From January to March, last year and this year and next year, so the year that just ended stays in view.</p><p><b>Actual</b> months that have ended, from your entries (or from Past years before tracking started). The rest is forecast.</p><p><b>Whole dinars.</b> Figures are rounded, so a total can differ from its parts by 1.</p><p><b>Net</b> recurring income minus recurring expenses (debt installments included) minus recurring investments.</p><p><b>Deficits</b> money taken from savings to cover pocket money, as registered with +.</p><p><b>Extras</b> entries you add with + (income minus expenses and investments), plus any balance adjustments. Entries dated after today are planned and count in their month.</p><p><b>Incentives</b> the month's total from Historical incentives.</p><p><b>Monthly net</b> Net + Incentives + Deficits + Extras.</p><p><b>Tap any underlined figure</b> to see what it is made of. Cash end below ${f0(lc)} is shown in red.</p></div></div>`;
  chart($('#ffig'),A,c0,d0,{k:cm});
 }
 let lastF=[],lastA=[];
@@ -1041,11 +1027,11 @@ function rSetup(){
  $('#v-setup').innerHTML=`${back}
  <div class="vh"><h1>Setup</h1></div>
  <div class="sgrid">
-  <form class="card" id="fOpen"><h2>Starting point</h2><p class="hint">Cash you held on the day tracking starts. Plan items and installments post actuals from this date on.</p><div class="pair"><label class="f">Cash on hand (KWD)<input id="o-amt" name="opening" type="number" step="0.001" inputmode="decimal" value="${esc(S.settings.opening)}"></label><label class="f">Tracking starts<input id="o-start" name="start" type="date" required value="${esc(S.settings.start)}"></label></div><label class="f">Highlight forecast cash below (KWD)<input id="o-low" name="low" type="number" step="1" min="0" inputmode="numeric" value="${esc(S.settings.lowCash)}"></label><div class="acts"><button class="btn pri">Save</button></div></form>
+  <form class="card" id="fOpen"><h2>Starting point</h2><p class="hint">Cash you held on the day tracking starts. Recurring items and installments post actuals from this date on.</p><div class="pair"><label class="f">Cash on hand (KWD)<input id="o-amt" name="opening" type="number" step="0.001" inputmode="decimal" value="${esc(S.settings.opening)}"></label><label class="f">Tracking starts<input id="o-start" name="start" type="date" required value="${esc(S.settings.start)}"></label></div><label class="f">Highlight forecast cash below (KWD)<input id="o-low" name="low" type="number" step="1" min="0" inputmode="numeric" value="${esc(S.settings.lowCash)}"></label><div class="acts"><button class="btn pri">Save</button></div></form>
   <form class="card" id="fCats"><h2>Categories</h2><p class="hint"><b>Recurring income:</b> ${REC_INC.join(' · ')}.<br><b>Recurring expenses:</b> ${REC_EXP.join(' · ')}.<br>These are fixed and change only in an app update. The lists below are for entries you add with +, one per line.</p><div class="pair"><label class="f">Income entries<textarea id="c-inc" name="inc" rows="6">${esc(S.settings.inc.join('\n'))}</textarea></label><label class="f">Expense entries<textarea id="c-exp" name="exp" rows="6">${esc(S.settings.exp.join('\n'))}</textarea></label></div><div class="acts"><button class="btn pri">Save categories</button></div></form>
   <div class="card wide"><h2>Storage</h2>${stor}<details style="margin-top:14px"><summary>Supabase table setup (SQL)</summary><p class="hint">Run once in the Supabase SQL editor. Row level security keeps every row readable only by its owner.</p><pre id="sql">${esc(SQL)}</pre><button class="btn sm" data-a="copysql">Copy SQL</button></details></div>
   <div class="card"><h2>Backup and move</h2><p class="hint">Copy everything as JSON to keep a copy, or paste a backup here to restore it.</p><div class="acts l"><button class="btn" data-a="copyjson">Copy backup</button></div><label class="f">Restore from backup<textarea id="imp" rows="4" placeholder="Paste backup JSON here"></textarea></label><div class="acts l"><button class="btn" data-a="import">Replace my data with this backup</button></div></div>
-  <div class="card"><h2>Erase</h2><p class="hint">Deletes the starting point, every plan item, debt and transaction.</p><div class="acts l"><button class="btn dan" data-a="erase">Erase all data</button></div></div>
+  <div class="card"><h2>Erase</h2><p class="hint">Deletes the starting point, every recurring item, debt and transaction.</p><div class="acts l"><button class="btn dan" data-a="erase">Erase all data</button></div></div>
  </div><p class="hint" style="margin-top:16px">Beizat ${APPV}</p>`;
  $('#fOpen').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);S.settings.opening=r3(+fd.get('opening')||0);S.settings.start=vd(fd.get('start'))||S.settings.start;S.settings.lowCash=Math.max(0,Math.round(+fd.get('low')||0));save('settings',S.settings);postDue();render();toast('Starting point saved')};
  $('#fCats').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),sp=v=>[...new Set(String(v).split('\n').map(s=>s.trim()).filter(Boolean))];const i=sp(fd.get('inc')),x=sp(fd.get('exp'));if(!i.length||!x.length){toast('Keep at least one category in each list');return}S.settings.inc=i;S.settings.exp=x;save('settings',S.settings);toast('Categories saved')};
@@ -1226,7 +1212,7 @@ function reconSheet(x){
 function startSheet(){
  sheet(`<form><div class="sh"><h2>Your starting point</h2>${X}</div><p class="hint">How much cash you hold, and from which date to track. Then add your income, expenses and debts.</p>
  <div class="pair"><label class="f">Cash on hand (KWD)<input id="s-amt" name="opening" type="number" step="0.001" inputmode="decimal" required></label><label class="f">Tracking starts<input id="s-start" name="start" type="date" required value="${today()}"></label></div>
- <div class="acts"><button class="btn pri">Start</button></div></form>`,fd=>{S.settings.opening=r3(+fd.get('opening')||0);S.settings.start=vd(fd.get('start'))||today();save('settings',S.settings);render();toast('Ready. Add your plan items next.')});
+ <div class="acts"><button class="btn pri">Start</button></div></form>`,fd=>{S.settings.opening=r3(+fd.get('opening')||0);S.settings.start=vd(fd.get('start'))||today();save('settings',S.settings);render();toast('Ready. Add your recurring items next.')});
 }
 function confirmSheet(title,text,btn,fn){cur=null;sheet(`<form><div class="sh"><h2>${title}</h2>${X}</div><p style="margin-top:10px">${text}</p><div class="acts"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn solid">${btn}</button></div></form>`,()=>{setTimeout(fn,0)})}
 function delCur(){
@@ -1545,7 +1531,7 @@ async function exportPdf(ys){
 
 /* ---------- actions ---------- */
 const ACT={
- close,del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),adddef:()=>defSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
+ close,del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
  fab:()=>view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
  mprev:()=>{const lo=today().slice(0,4)+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
  keep:()=>{sample=false;saveAll();render();toast('Saved. Edit or delete the sample entries any time.')},
@@ -1557,7 +1543,7 @@ const ACT={
  copyjson:()=>copy(JSON.stringify({app:'beizat',version:3,settings:S.settings,items:S.items,debts:S.debts,txns:S.txns,incs:S.incs,hist:S.hist,kids:S.kids}),$('#imp')),
  import:()=>{let d;try{d=JSON.parse($('#imp').value)}catch(e){toast('That is not valid backup JSON');return}if(!d||!Array.isArray(d.items)||!Array.isArray(d.txns)){toast('Backup is missing items or transactions');return}
   confirmSheet('Replace your data?',`This replaces everything with the backup: ${d.items.length} items, ${(d.debts||[]).length} debts, ${d.txns.length} transactions ${(d.incs||[]).length} incentive months and ${(d.hist||[]).length} past-year months.`,'Replace',()=>{if(!sample)wipeAll();S=norm(d);convertOnce();sample=false;saveAll();postDue();render();toast('Backup restored')})},
- erase:()=>confirmSheet('Erase all data?','Every plan item, debt and transaction is deleted. Copy a backup first if you might want it back.','Erase everything',()=>{if(!sample)wipeAll();S=empty();sample=false;render();startSheet()}),
+ erase:()=>confirmSheet('Erase all data?','Every recurring item, debt and transaction is deleted. Copy a backup first if you might want it back.','Erase everything',()=>{if(!sample)wipeAll();S=empty();sample=false;render();startSheet()}),
  signout:()=>MeshariAuth.signOut(),
 };
 document.addEventListener('click',e=>{
@@ -1581,7 +1567,7 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePop();close()}});
 
 /* ---------- render ---------- */
-const VIEWS={overview:rOverview,plan:rPlan,forecast:rForecast,more:rMore,recurring:rRecurring,debt:rDebt,kids:rKids,incentives:rIncentives,past:rPast,debts:rDebts,setup:rSetup},GROUP={recurring:'more',incentives:'more',past:'more',debts:'more',debt:'more',kids:'more',setup:'more'};
+const VIEWS={overview:rOverview,forecast:rForecast,more:rMore,recurring:rRecurring,debt:rDebt,kids:rKids,incentives:rIncentives,past:rPast,debts:rDebts,setup:rSetup},GROUP={recurring:'more',incentives:'more',past:'more',debts:'more',debt:'more',kids:'more',setup:'more'};
 function render(){
  ros.forEach(r=>r.disconnect());ros=[];
  const chip=$('#chip'),nm=store&&store.name;
