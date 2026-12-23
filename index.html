@@ -14,6 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+/* Appearance: Automatic follows the device; Light and Dark are remembered on this device only. */
+try{const m=localStorage.getItem('beizat-look');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}
+</script>
 <style>
 /* VOICE work tool in the owner's brand: Beizat, plan, track, grow; calm and exact
    IDEA a private-bank statement: charcoal masthead, off-white paper, figures set like a ledger
@@ -47,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}
  <symbol id="i-inv" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-3M11 16.5v-6M15 16.5v-4.5M4.5 10l5-5 3.5 3L19 2.5M15.5 2.5H19V6"/></symbol>
  <symbol id="i-arch" viewBox="0 0 24 24"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4"/></symbol>
  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
- <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg>
 <style>
 .hd{position:sticky;top:0;z-index:20;background:var(--band);color:#fff;padding-top:env(safe-area-inset-top)}
@@ -73,7 +77,7 @@ button,input,select,textarea{font:inherit;color:inherit}
  <div class="hdin">
   <a class="brand" href="#overview" aria-label="Beizat home"><svg viewBox="0 0 245 226" aria-hidden="true"><use href="#mark"/></svg>Beizat</a>
   <span class="chip" id="chip">Loading</span>
-  <a class="icon" id="gear" href="#setup" aria-label="Setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></a>
+  <a class="icon" id="gear" href="#setup" aria-label="Setup"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></a>
   <nav class="nav" id="nav">
    <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24"><path d="M4 4h6v9H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 17h6v3H4z"/></svg><span>Overview</span></a>
    <a href="#forecast" data-v="forecast"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg><span>Forecast</span></a>
@@ -230,6 +234,11 @@ a.tx{color:inherit;text-decoration:none}
 
 <style>
 .tbw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.tw{position:relative}.tw.fit{width:fit-content;max-width:100%}.tw.fit>.tbw{width:auto}
+.thw{position:sticky;top:var(--hh,64px);z-index:5;background:var(--bg)}
+.ths{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-sizing:border-box;border:1px solid var(--line);border-radius:14px 14px 0 0;overscroll-behavior-x:contain}
+.ths::-webkit-scrollbar{display:none}
+.ths .tb{table-layout:fixed}.ths .tb th{box-sizing:border-box;border-bottom:0}
 .tb{width:100%;border-collapse:collapse;font-size:15px}
 .tb th{font-size:13.5px;color:var(--mute);font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
 .tb td{padding:9px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -329,7 +338,10 @@ details summary{cursor:pointer;font-weight:600}
 /* shared sign-in and Devices screens (meshari-auth.js) in Beizat's brand */
 html .ma-root{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
 .ma-root .ma-h{font-weight:800;letter-spacing:-.01em}
-@media (prefers-color-scheme:dark){.ma-root{--ma-accent:#d4af37!important}.ma-root .ma-btn{color:#0b0b0b}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ma-root{--ma-accent:#d4af37!important}:root:not([data-theme=light]) .ma-root .ma-btn{color:#0b0b0b}}
+:root[data-theme=dark] .ma-root{--ma-accent:#d4af37!important;--ma-bg:#0c0a09!important;--ma-card:#1c1917!important;--ma-text:#f5f5f4!important;--ma-muted:#a8a29e!important;--ma-line:#33302e!important;--ma-danger:#f87171!important}
+:root[data-theme=dark] .ma-root .ma-btn{color:#0b0b0b}
+:root[data-theme=light] .ma-root{--ma-bg:#f5f5f4!important;--ma-card:#fff!important;--ma-text:#1c1917!important;--ma-muted:#78716c!important;--ma-line:#e7e5e4!important;--ma-danger:#b91c1c!important}
 </style>
 <section class="view" id="v-signin" hidden></section>
 </main>
@@ -422,7 +434,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.6.0';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.7.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2'];
 const SQL=`create table if not exists public.beizat_records (
@@ -518,6 +530,31 @@ function sched(d){
  out.push({date:d.last,amt:d.lastAmt});return out;
 }
 const live=()=>S.txns.filter(x=>!x.void);
+/* A year is archived on 1 April of the next one. Until then (January to March) last year stays open.
+   openY() is the oldest open year. Archived entries, deficits and bank matches are read-only; incentives are not,
+   and recurring items and debts still rewrite the entries they posted, after asking (archOk). */
+const openY=()=>{const t=today();return String(+t.slice(0,4)-(t.slice(5,7)<='03'?1:0))};
+const openFrom=()=>openY()+'-01-01';
+const isArch=d=>d<openFrom();
+const archStop=d=>{if(!isArch(d))return false;toast(d.slice(0,4)+' is archived and read-only');return true};
+// The entries an item or debt would have between two dates if nothing were posted yet
+function wouldPost(kind,o,from,to){const k={t:S.txns,i:S.items,d:S.debts};S.txns=[];S.items=kind==='items'?[o]:[];S.debts=kind==='debts'?[o]:[];try{return dueEntries(from,to)}finally{S.txns=k.t;S.items=k.i;S.debts=k.d}}
+// How many archived entries saving this item or debt would add, change or remove, and in which years
+function archDiff(kind,o){
+ const st=S.settings.start,to=addD(openFrom(),-1),key=kind==='items'?'itemId':'debtId';if(to<st)return{n:0,ys:[]};
+ const sig=x=>[x.date,x.type,r3(x.amount),x.note||'',x.type==='investment'?'':x.cat||'',x.rec?1:0].join('|'),A=new Map(live().filter(x=>x[key]===o.id&&x.auto&&x.date>=st&&x.date<=to).map(x=>[x.id,x])),B=new Map(wouldPost(kind,o,st,to).map(x=>[x.id,x])),ys=new Set();let n=0;
+ for(const id of new Set([...A.keys(),...B.keys()])){const a=A.get(id),b=B.get(id);if(a&&b&&sig(a)===sig(b))continue;n++;ys.add((a||b).date.slice(0,4))}
+ return{n,ys:[...ys].sort()};
+}
+const archTxt=c=>`This also changes ${nEnt(c.n)} in ${c.ys.join(', ')} (archived).`;
+// First save shows the question in the sheet and stops; the same save again goes through. Any edit asks again.
+function archOk(kind,o,f){
+ const c=archDiff(kind,o);if(!c.n||f.dataset.arch==='1')return true;
+ const b=f.querySelector('.acts .btn.pri'),was=b.textContent,p=document.createElement('p');p.className='warn';p.id='arch-q';p.setAttribute('role','alert');p.textContent=archTxt(c)+' Continue?';
+ f.querySelector('.acts').before(p);b.textContent='Continue';f.dataset.arch='1';f.querySelector('.acts').scrollIntoView({block:'nearest'});
+ const off=()=>{p.remove();b.textContent=was;delete f.dataset.arch;f.removeEventListener('input',off)};
+ f.addEventListener('input',off);return false;
+}
 const sgn=x=>x.type==='income'||x.type==='adjust'?1:-1;
 const cls=x=>x.type==='deficit'?'def':x.type==='adjust'?'ext':x.rec?(x.type==='income'?'rin':x.type==='investment'?'rinv':'rout'):'ext';
 const incTot=o=>o?ITY.reduce((a,[t])=>a+(+o[t]||0),0):0;
@@ -703,11 +740,11 @@ const chartBlock=(id,tall)=>`<div class="lg"><span><i class="sw c"></i>Cash at m
 
 /* ---------- views ---------- */
 function rOverview(){
- const t=today(),c0=cashAt(t),d0=totDebt(),F=forecast();
+ const t=today(),c0=cashAt(t),d0=totDebt();
  $('#v-overview').innerHTML=`
  <div class="hero"><div class="heroin">
   <div><p class="hl">Cash position today</p><p class="big"><span class="cur">KWD</span>${fmt(c0)}</p><button class="link" data-a="recon">Match to bank balance</button></div>
-  <div class="hfigs"><div><p class="hl">Debt left</p><p class="n pd">${fmt(d0)}</p></div><div><p class="hl">Net position</p><p class="n">${fmt(c0-d0)}</p></div><div><p class="hl">Cash on ${dl(mEnd(F[0].k))}</p><p class="n">${fmt(F[0].cash)}</p></div></div>
+  <div class="hfigs"><div><p class="hl">Debt left</p><p class="n pd">${fmt(d0)}</p></div></div>
  </div></div>
  <section class="sec" id="act"></section>`;
  rActivity();
@@ -734,13 +771,13 @@ function rList(){
 }
 function rActivity(){
  const el=$('#act');if(!el)return;
- if(actMonth<today().slice(0,4)+'-01')actMonth=today().slice(0,4)+'-01';
+ if(actMonth<openY()+'-01')actMonth=openY()+'-01';
  const k=actMonth,rows=monthRows(k),plr=rows.filter(x=>x.date>today()),pl=plr.length,pn=r3(plr.reduce((a,x)=>a+sgn(x)*x.amount,0)),sm=t=>rows.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
  const inc=sm('income')+incMonth(k),exp=sm('expense'),inv=sm('investment'),def=sm('deficit'),net=inc-exp-inv-def+sm('adjust'),cats={};
  rows.filter(x=>x.type==='expense').forEach(x=>{const c=x.cat||'Other';cats[c]=(cats[c]||0)+x.amount});
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl[0]?cl[0][1]:1,rc=new Set(rows.filter(x=>x.type==='expense'&&!x.debtId&&cls(x)==='rout').map(x=>x.cat||'Other'));
  el.innerHTML=`
- <div class="vh2"><h2>Activity</h2><div class="mnav"><button class="btn sq" data-a="mprev" aria-label="${k<=today().slice(0,4)+'-01'?'Past years':'Previous month'}">‹</button><b>${ml(k)}</b><button class="btn sq" data-a="mnext" aria-label="Next month">›</button>${k!==today().slice(0,7)?'<button class="btn sm" data-a="mnow">This month</button>':''}</div></div>
+ <div class="vh2"><h2>Activity</h2><div class="mnav"><button class="btn sq" data-a="mprev" aria-label="${k<=openY()+'-01'?'Past years':'Previous month'}">‹</button><b>${ml(k)}</b><button class="btn sq" data-a="mnext" aria-label="Next month">›</button>${k!==today().slice(0,7)?'<button class="btn sm" data-a="mnow">This month</button>':''}</div></div>
  <div class="figs"><div><p class="lab">Income</p><p class="n inc">${fmt(inc)}</p></div><div><p class="lab">Expenses</p><p class="n">${fmt(exp)}</p></div><div><p class="lab">Investments</p><p class="n invc">${fmt(inv)}</p></div><div><p class="lab">Deficits</p><p class="n">${fmt(def)}</p></div><div><p class="lab">Net</p><p class="n ${net<0?'neg':''}">${fmt(net)}</p></div></div>
  ${pl?`<p class="hint" style="margin:-4px 0 14px">${k>today().slice(0,7)?'All planned: these count in the forecast and in cash on their dates.':`Includes ${pl} planned for later this month: ${fmt(pn)} net.`}</p>`:''}
  <div class="alay">
@@ -760,9 +797,9 @@ const back='<a class="back" href="#more">‹ More</a>';
 const recNow=()=>{const t=today(),rec=S.items.filter(i=>i.freq!=='once'),done=i=>!!(i.end&&i.end<t),mo=ty=>rec.filter(i=>i.type===ty&&!done(i)).reduce((a,i)=>a+i.amount*PER[i.freq],0),mi=mo('income'),me=mo('expense'),mv=mo('investment'),md=S.debts.reduce((a,d)=>a+nextInst(d),0);return{rec,done,mi,me,mv,md,net:mi-me-md-mv}};
 function rRecurring(){
  const R0=recNow(),L={income:['Income','income'],expense:['Expenses','expense'],investment:['Investments','investment']};
- const list=ty=>{const its=R0.rec.filter(i=>i.type===ty),a=its.filter(i=>!R0.done(i)).sort((x,y)=>y.amount*PER[y.freq]-x.amount*PER[x.freq]||x.start.localeCompare(y.start)),p=its.filter(i=>R0.done(i)&&i.end>=today().slice(0,4)+'-01-01');
+ const list=ty=>{const its=R0.rec.filter(i=>i.type===ty),a=its.filter(i=>!R0.done(i)).sort((x,y)=>y.amount*PER[y.freq]-x.amount*PER[x.freq]||x.start.localeCompare(y.start)),p=its.filter(i=>R0.done(i)&&i.end>=openFrom());
   return`<div class="ch"><h2>${L[ty][0]}</h2><button class="btn sm" data-a="add-${ty}">Add ${L[ty][1]}</button></div>${a.length?a.map(itemRow).join(''):`<p class="empty">No recurring ${L[ty][0].toLowerCase()} yet.</p>`}${p.length?`<details class="past"><summary>Ended (${p.length})</summary>${p.map(itemRow).join('')}</details>`:''}`};
- const debtList=()=>{const t=today(),ys=t.slice(0,4)+'-01-01',A=S.debts.map(d=>({d,fs:futSched(d)})),a=A.filter(x=>x.fs.length).sort((x,y)=>y.fs[0].amt-x.fs[0].amt||x.fs[0].date.localeCompare(y.fs[0].date)),p=A.filter(x=>!x.fs.length&&debtEnd(x.d)>=ys&&debtEnd(x.d)<=t),left=r3(a.reduce((s,x)=>s+debtLeft(x.d),0));
+ const debtList=()=>{const t=today(),ys=openFrom(),A=S.debts.map(d=>({d,fs:futSched(d)})),a=A.filter(x=>x.fs.length).sort((x,y)=>y.fs[0].amt-x.fs[0].amt||x.fs[0].date.localeCompare(y.fs[0].date)),p=A.filter(x=>!x.fs.length&&debtEnd(x.d)>=ys&&debtEnd(x.d)<=t),left=r3(a.reduce((s,x)=>s+debtLeft(x.d),0));
   const row=x=>{const n=x.fs.length,lp=x.fs[n-1];return`<button class="it" data-db="${esc(x.d.id)}">${tile('debt',n>0)}<span><b>${esc(x.d.name)}</b><small>${n?`Next ${dl(x.fs[0].date)} · ${n} left · until ${ml(lp.date.slice(0,7))}`:'Paid off '+dl(debtEnd(x.d))}</small></span><span class="amt"><b class="debt">${fmt(n?x.fs[0].amt:x.d.inst)}</b><small>Monthly</small></span></button>`};
   return`<div class="ch"><h2>Debt installments</h2><button class="btn sm" data-a="adddebt">Add debt</button></div>${a.length?a.map(row).join('')+`<div class="dtot"><span>Total a month</span><b class="amt debt">${fmt(R0.md)}</b><span>Still to repay</span><b class="amt">${fmt(left)}</b></div>`:'<p class="empty">No debt installments.</p>'}${p.length?`<details class="past"><summary>Paid off (${p.length})</summary>${p.map(row).join('')}</details>`:''}<p class="hint dnote">Tap a debt to edit it. Payoff details are in <a href="#debts">Debts</a>.</p>`};
  $('#v-recurring').innerHTML=`${back}
@@ -780,7 +817,7 @@ function rIncentives(){
  const ro=new ResizeObserver(()=>incAlign());$$('#inctot tbody tr:first-child td').forEach(c=>ro.observe(c));ros.push(ro);
 }
 function incAlign(){
- const a=$('#inctot'),b=$('#incgrid table'),r=a&&a.tBodies[0]&&a.tBodies[0].rows[0];if(!r||!b)return;
+ const a=$('#inctot'),b=$('#incgrid .tbw table'),r=a&&a.tBodies[0]&&a.tBodies[0].rows[0];if(!r||!b)return;
  const ws=[...r.cells].map(c=>c.getBoundingClientRect().width),n=b.tHead.rows[0].cells.length;if(!ws[0])return;
  let cg=b.querySelector('colgroup');if(!cg){cg=document.createElement('colgroup');cg.innerHTML='<col>'.repeat(n);b.prepend(cg)}
  [...cg.children].forEach((c,i)=>c.style.width=ws[i]+'px');
@@ -844,7 +881,7 @@ function incSheet(k0,t0){
   $('#in-note').textContent=n.join(' ');$('#in-note').hidden=!n.length};
  ['#in-y','#in-m','#in-t'].forEach(q=>$(q).onchange=upd);$('#in-amt').oninput=upd;upd();
 }
-function pastYears(){const cy=today().slice(0,4),Y=new Set();for(const o of S.hist)if(o.m.slice(0,4)<cy)Y.add(o.m.slice(0,4));const st=S.settings.start.slice(0,4);for(const x of live())if(x.date.slice(0,4)<cy&&x.date>=S.settings.start)Y.add(x.date.slice(0,4));return[...Y].sort()}
+function pastYears(){const cy=openY(),Y=new Set();for(const o of S.hist)if(o.m.slice(0,4)<cy)Y.add(o.m.slice(0,4));const st=S.settings.start.slice(0,4);for(const x of live())if(x.date.slice(0,4)<cy&&x.date>=S.settings.start)Y.add(x.date.slice(0,4));return[...Y].sort()}
 function archRow(k){
  const st=S.settings.start.slice(0,7),incv=incMonth(k);let r;
  if(k>=st){const a=monthAct(k);r={k,rin:a.rin,rout:a.rout,rinv:a.rinv,def:a.def,ext:a.ext,xd:a.xd,incv,cash:cashAt(mEnd(k)),src:'t'}}
@@ -856,13 +893,13 @@ function rPast(){
  const Y=pastYears(),lc=+S.settings.lowCash||0;if(!Y.includes(pastYear))pastYear=Y[Y.length-1]||'';
  const imp=`<div class="card" style="margin-top:18px"><h2>Import past years</h2><p class="hint">Upload an Excel or CSV file with one row per month and these columns: Month, Recurring in, Recurring out, Investments, Deficits, Extras, Cash end. Incentives come from Historical incentives. Months you import replace any earlier import for the same month.</p>
   <div class="acts l"><label class="btn pri" for="hist-file">Choose Excel or CSV file</label><input id="hist-file" type="file" accept=".xlsx,.xls,.csv" hidden><button class="btn" data-a="copytpl">Copy CSV template</button></div><p class="hint" id="hist-msg">${esc(impMsg)}</p></div>`;
- if(!Y.length){$('#v-past').innerHTML=`${back}<div class="vh"><h1>Past years</h1><p class="sub">Each January the year that just ended moves here automatically, with its month-by-month table.</p></div><p class="empty">No past years yet. ${today().slice(0,4)} moves here on 1 Jan ${+today().slice(0,4)+1}.</p>${imp}`;bindImp();return}
+ if(!Y.length){$('#v-past').innerHTML=`${back}<div class="vh"><h1>Past years</h1><p class="sub">On 1 April the year that ended in December moves here automatically, with its month-by-month table. Until then it stays open for changes.</p></div><p class="empty">No past years yet. ${openY()} moves here on 1 Apr ${+openY()+1}.</p>${imp}`;bindImp();return}
  const rows=MON.map((m,i)=>archRow(pastYear+'-'+pad(i+1)));lastA=rows;
  const sm=f=>rows.reduce((a,r)=>a+(r[f]||0),0),endCash=[...rows].reverse().find(r=>r.cash!==null&&r.cash!==undefined),filled=rows.filter(r=>!r.empty).length;
  const cats={},rc=new Set();for(const x of live())if(x.type==='expense'&&x.date.startsWith(pastYear)&&x.date>=S.settings.start){const c=x.cat||'Other';cats[c]=(cats[c]||0)+x.amount;if(!x.debtId&&cls(x)==='rout')rc.add(c)}
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl[0]?cl[0][1]:1;
  $('#v-past').innerHTML=`${back}
- <div class="vh"><h1>${pastYear}: net ${f0(sm('mnet'))}</h1><p class="sub">${filled} of 12 months with data. Archived years are read-only here; incentives stay editable in Historical incentives.</p></div>
+ <div class="vh"><h1>${pastYear}: net ${f0(sm('mnet'))}</h1><p class="sub">${filled} of 12 months with data. Archived years are read-only. Incentives stay editable in Historical incentives, and changing a recurring item or debt still updates its entries.</p></div>
  <div class="ychips">${Y.map(y=>`<button class="fchip${y===pastYear?' on':''}" data-py="${y}">${y}</button>`).join('')}</div>
  <div class="figs"><div><p class="lab">Monthly net, total</p><p class="n ${sm('mnet')<0?'neg':''}">${f0(sm('mnet'))}</p></div><div><p class="lab">Incentives</p><p class="n inc">${f0(sm('incv'))}</p></div><div><p class="lab">Investments</p><p class="n invc">${f0(sm('rinv'))}</p></div><div><p class="lab">Deficits</p><p class="n">${f0(sm('def'))}</p></div><div><p class="lab">Cash at year end</p><p class="n">${endCash?f0(endCash.cash):'—'}</p></div></div>
  <div class="tbw"><table class="tb"><thead><tr><th>Month</th><th>Recurring in</th><th>Recurring out</th><th>Investments</th><th>Net</th><th>Incentives</th><th>Deficits</th><th>Extras</th><th>Monthly net</th><th>Cash end</th></tr></thead><tbody>
@@ -908,10 +945,10 @@ function rMore(){
   ${T('recurring','rec','Recurring',fmt(R0.net)+' net a month',act+' active item'+(act===1?'':'s')+' · investing '+fmt(R0.mv)+' a month')}
   ${T('debts','debt','Debts',fmt(d0)+' left',free?'Debt-free by '+free:'No scheduled payments')}
   ${(()=>{const cy=today().slice(0,4),c=incYears().find(o=>o.y===cy);return T('incentives','star','Historical incentives',fmt(c.tot)+' in '+cy,'Average '+fmt(c.avg)+' a month')})()}
-  ${(()=>{const Y=pastYears();return T('past','arch','Past years',Y.length?Y.length+' archived year'+(Y.length>1?'s':''):'None yet',Y.length?Y[0]+' to '+Y[Y.length-1]:(+today().slice(0,4))+' moves here on 1 Jan '+(+today().slice(0,4)+1))})()}
+  ${(()=>{const Y=pastYears();return T('past','arch','Past years',Y.length?Y.length+' archived year'+(Y.length>1?'s':''):'None yet',Y.length?Y[0]+' to '+Y[Y.length-1]:openY()+' moves here on 1 Apr '+(+openY()+1))})()}
   ${(()=>{const K=kidCalc();return T('kids','kids','Kids budgeting',fmt(K.grand/12)+' a month',K.kids.length+' kid'+(K.kids.length===1?'':'s')+' · '+fmt(K.grand)+' a year')})()}
   <a class="mt" href="#more" data-a="export">${tile('export')}<b>Export</b><span class="v">Excel or PDF</span><small>Month-by-month tables for past and forecast years</small></a>
-  ${T('setup','setup','Setup','Storage and backup','Starting point and categories')}
+  ${T('setup','setup','Setup','Storage and backup','Starting point, categories and appearance')}
  </div>`;
 }
 function rForecast(){
@@ -1022,6 +1059,8 @@ function rDebts(){
  ${L.length?'':'<p class="empty">No debts recorded. Add a loan or installment plan to track its payoff.</p>'}
  <div class="acts l"><button class="btn pri" data-a="adddebt">Add debt</button></div>`;
 }
+const lookNow=()=>document.documentElement.dataset.theme||'auto';
+function setLook(m){const r=document.documentElement;if(m==='auto')delete r.dataset.theme;else r.dataset.theme=m;try{if(m==='auto')localStorage.removeItem('beizat-look');else localStorage.setItem('beizat-look',m)}catch(e){}}
 function rSetup(){
  const stor=`<p><b>Saved in Supabase as ${esc(store&&store.email||'you')}.</b></p><p class="hint">Only your account can read this data, and only on devices you have signed in on. It syncs across them. A new device asks for your password once.</p><div class="acts l"><button class="btn" data-a="devices">Devices</button><button class="btn" data-a="signout">Sign out this device</button></div>`;
  $('#v-setup').innerHTML=`${back}
@@ -1029,10 +1068,12 @@ function rSetup(){
  <div class="sgrid">
   <form class="card" id="fOpen"><h2>Starting point</h2><p class="hint">Cash you held on the day tracking starts. Recurring items and installments post actuals from this date on.</p><div class="pair"><label class="f">Cash on hand (KWD)<input id="o-amt" name="opening" type="number" step="0.001" inputmode="decimal" value="${esc(S.settings.opening)}"></label><label class="f">Tracking starts<input id="o-start" name="start" type="date" required value="${esc(S.settings.start)}"></label></div><label class="f">Highlight forecast cash below (KWD)<input id="o-low" name="low" type="number" step="1" min="0" inputmode="numeric" value="${esc(S.settings.lowCash)}"></label><div class="acts"><button class="btn pri">Save</button></div></form>
   <form class="card" id="fCats"><h2>Categories</h2><p class="hint"><b>Recurring income:</b> ${REC_INC.join(' · ')}.<br><b>Recurring expenses:</b> ${REC_EXP.join(' · ')}.<br>These are fixed and change only in an app update. The lists below are for entries you add with +, one per line.</p><div class="pair"><label class="f">Income entries<textarea id="c-inc" name="inc" rows="6">${esc(S.settings.inc.join('\n'))}</textarea></label><label class="f">Expense entries<textarea id="c-exp" name="exp" rows="6">${esc(S.settings.exp.join('\n'))}</textarea></label></div><div class="acts"><button class="btn pri">Save categories</button></div></form>
+  <div class="card wide" id="look"><h2>Appearance</h2><p class="hint">Automatic follows this device's light or dark mode. Your choice is remembered on this device only.</p><div class="seg">${seg('look',[['auto','Automatic'],['light','Light'],['dark','Dark']],lookNow())}</div></div>
   <div class="card wide"><h2>Storage</h2>${stor}<details style="margin-top:14px"><summary>Supabase table setup (SQL)</summary><p class="hint">Run once in the Supabase SQL editor. Row level security keeps every row readable only by its owner.</p><pre id="sql">${esc(SQL)}</pre><button class="btn sm" data-a="copysql">Copy SQL</button></details></div>
   <div class="card"><h2>Backup and move</h2><p class="hint">Copy everything as JSON to keep a copy, or paste a backup here to restore it.</p><div class="acts l"><button class="btn" data-a="copyjson">Copy backup</button></div><label class="f">Restore from backup<textarea id="imp" rows="4" placeholder="Paste backup JSON here"></textarea></label><div class="acts l"><button class="btn" data-a="import">Replace my data with this backup</button></div></div>
   <div class="card"><h2>Erase</h2><p class="hint">Deletes the starting point, every recurring item, debt and transaction.</p><div class="acts l"><button class="btn dan" data-a="erase">Erase all data</button></div></div>
  </div><p class="hint" style="margin-top:16px">Beizat ${APPV}</p>`;
+ $$('#look input').forEach(i=>i.onchange=()=>setLook(i.value));
  $('#fOpen').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);S.settings.opening=r3(+fd.get('opening')||0);S.settings.start=vd(fd.get('start'))||S.settings.start;S.settings.lowCash=Math.max(0,Math.round(+fd.get('low')||0));save('settings',S.settings);postDue();render();toast('Starting point saved')};
  $('#fCats').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),sp=v=>[...new Set(String(v).split('\n').map(s=>s.trim()).filter(Boolean))];const i=sp(fd.get('inc')),x=sp(fd.get('exp'));if(!i.length||!x.length){toast('Keep at least one category in each list');return}S.settings.inc=i;S.settings.exp=x;save('settings',S.settings);toast('Categories saved')};
 }
@@ -1043,7 +1084,7 @@ function sheet(html,onsub){const sh=$('#sheet');sh.innerHTML=html;$('#ov').class
 const close=()=>{$('#ov').classList.remove('on');cur=null};
 /* Deficits: money taken from savings for a month. A month can hold several; each save is its own entry. */
 const DEF_HINT='Money taken from savings to cover pocket money when the month ran short. Pick a future month to plan one.';
-const defOpts=sel=>{const cm=today().slice(0,7),ks=[];for(let i=-24;i<=36;i++)ks.push(addM(cm+'-01',i,1).slice(0,7));if(sel&&!ks.includes(sel)){ks.push(sel);ks.sort()}return ks.map(k=>`<option value="${k}"${k===sel?' selected':''}>${ml(k)}${k===cm?' (this month)':''}</option>`).join('')};
+const defOpts=sel=>{const cm=today().slice(0,7),ks=[];for(let i=-24;i<=36;i++){const k=addM(cm+'-01',i,1).slice(0,7);if(!isArch(k+'-01'))ks.push(k)}if(sel&&!ks.includes(sel)){ks.push(sel);ks.sort()}return ks.map(k=>`<option value="${k}"${k===sel?' selected':''}>${ml(k)}${k===cm?' (this month)':''}</option>`).join('')};
 const defFields=(sel,amt)=>`<div class="pair"><label class="f">Month<select id="df-m" name="m">${defOpts(sel)}</select></label><label class="f">Amount (KWD)<input id="df-amt" name="damount" type="number" step="0.001" min="0.001" inputmode="decimal" required value="${esc(amt)}"></label></div><p class="dnote" id="df-note" hidden></p>`;
 const ORD=['a second','a third','a fourth','a fifth'];
 // The gold line: what the chosen month already holds, and its total with this one.
@@ -1061,6 +1102,7 @@ function saveDef(o,fd,ed){
  const t=today(),cm=t.slice(0,7),sel=ed?o.date.slice(0,7):'',k=String(fd.get('m')),amt=r3(+fd.get('damount'));
  if(!(amt>0)){toast('Enter an amount');return false}
  const date=ed&&k===sel?o.date:k===cm?t:k<cm?mEnd(k):k+'-01';
+ if(archStop(date)||(ed&&archStop(o.date)))return false;
  const n={id:o.id,type:'deficit',amount:amt,date};
  upsert('txns',n);render();toast((ed?'Saved':'Registered')+' for '+ml(k));
 }
@@ -1078,7 +1120,7 @@ function txSheet(x,type){
  sheet(`<form><div class="sh"><h2>${ed?'Edit':'New'} ${ty==='adjust'?'adjustment':'entry'}</h2>${X}</div>
  ${ty==='adjust'?'':`<div class="seg${canDef?' s4':''}">${seg('type',opts,ty)}</div>`}
  <div id="t-std">
- <div class="pair"><label class="f">Amount (KWD)<input id="t-amt" name="amount" type="number" inputmode="decimal" step="0.001" ${ty==='adjust'?'':'min="0.001"'} required value="${esc(o.amount)}"></label><label class="f">Date<input id="t-date" name="date" type="date" required value="${esc(o.date)}"></label></div>
+ <div class="pair"><label class="f">Amount (KWD)<input id="t-amt" name="amount" type="number" inputmode="decimal" step="0.001" ${ty==='adjust'?'':'min="0.001"'} required value="${esc(o.amount)}"></label><label class="f">Date<input id="t-date" name="date" type="date" min="${openFrom()}" required value="${esc(o.date)}"></label></div>
  <label class="f" id="t-catw">Category<select id="t-cat" name="cat"></select></label>
  <label class="f">Note<input id="t-note" name="note" maxlength="80" value="${esc(o.note)}" placeholder="e.g. Dinner out"></label>
  <p class="hint" id="t-when" hidden></p>
@@ -1089,7 +1131,8 @@ function txSheet(x,type){
   if(t==='deficit')return saveDef(o,fd,false);
   const amt=r3(+fd.get('amount'));
   if(t==='adjust'?!amt:!(amt>0)){toast('Enter an amount');return false}
-  Object.assign(o,{type:t,amount:amt,date:vd(fd.get('date'))||today(),note:String(fd.get('note')||'').trim()});
+  const dt=vd(fd.get('date'))||today();if(archStop(dt)||(ed&&archStop(x.date)))return false;
+  Object.assign(o,{type:t,amount:amt,date:dt,note:String(fd.get('note')||'').trim()});
   if(t==='adjust'||t==='investment')delete o.cat;else o.cat=String(fd.get('cat'));
   upsert('txns',o);render();toast(ed?'Saved':o.date>today()?'Planned':'Recorded');
  });
@@ -1123,6 +1166,7 @@ function itemSheet(x,type){
   if(!n.name||!(n.amount>0)||!n.start){toast('Fill in name, amount and date');return false}
   if(n.end&&n.end<n.start){toast('End date is before the first date');return false}
   if(n.type!=='investment'&&!(n.type==='income'?REC_INC:REC_EXP).includes(n.cat)){toast('Choose a category');return false}
+  if(!archOk('items',n,f))return false;
   upsert('items',n);const r=ed?syncItem(n):{upd:0,gone:0},p=postDue(),m=syncMsg(r,p);render();toast((ed?'Saved':'Added')+(m?', '+m:''));
  });
  const f=$('#sheet form'),upd=()=>{const t=f.type.value,fq=f.freq.value,fixed=t!=='investment',cats=fixed?(t==='income'?REC_INC:REC_EXP):catsFor(t),cs=fixed||cats.includes(o.cat)||!o.cat||t!==o.type?cats:[o.cat,...cats],keep=cs.includes(f.cat.value)?f.cat.value:cs.includes(o.cat)?o.cat:'';
@@ -1145,7 +1189,7 @@ function debtSheet(x){
   if(!n.name||!(n.balance>0)||!(n.inst>0)||!(n.lastAmt>0)||!n.start||!n.first||!n.last){toast('Fill in every field');return false}
   if(n.last<n.first){toast('Last installment is before the first');return false}
   delete n.next;delete n.orig;delete n.lender;
-  if(!n.ev)n.ev=[];upsert('debts',n);const r=ed?syncDebt(n):{upd:0,gone:0},p=postDue(),m=syncMsg(r,p);render();toast((ed?'Saved':'Debt added')+(m?', '+m:''));
+  if(!n.ev)n.ev=[];if(!archOk('debts',n,f))return false;upsert('debts',n);const r=ed?syncDebt(n):{upd:0,gone:0},p=postDue(),m=syncMsg(r,p);render();toast((ed?'Saved':'Debt added')+(m?', '+m:''));
  });
  const f=$('#sheet form'),upd=()=>{const tmp={first:vd(f.first.value),last:vd(f.last.value),inst:+f.inst.value||0,lastAmt:+f.lastAmt.value||0},b=+f.balance.value||0;let h='';
   if(tmp.first&&tmp.last&&tmp.inst&&tmp.lastAmt&&tmp.last>=tmp.first){const s=sched(tmp),tot=r3(s.reduce((a,e)=>a+e.amt,0)),g=r3(tot-b);h=`${s.length} installments: ${s.length-1} × ${fmt(tmp.inst)} + ${fmt(tmp.lastAmt)} = ${fmt(tot)}.`+(b?Math.abs(g)<0.0005?' Matches the starting balance.':` That is ${fmt(Math.abs(g))} ${g>0?'more':'less'} than the starting balance.`:'')}
@@ -1168,7 +1212,7 @@ function reanchor(){
 const mRange=(a,b)=>a===b?ml(a)+' moves':(a.slice(0,4)===b.slice(0,4)?MON[+a.slice(5,7)-1]+'–'+MON[+b.slice(5,7)-1]+' '+a.slice(0,4):ml(a)+' – '+ml(b))+' move';
 function reconSheet(x){
  const t=today(),cm=t.slice(0,7),st=S.settings.start.slice(0,7),ed=!!x,ks=[];
- for(let k=cm;k>=st;k=addM(k+'-01',-1,1).slice(0,7))ks.push(k);
+ for(let k=cm;k>=st&&!isArch(k+'-01');k=addM(k+'-01',-1,1).slice(0,7))ks.push(k);
  const k0=ed?x.date.slice(0,7):cm;if(!ks.includes(k0))ks.push(k0);
  // For month k: its date, its existing match, Beizat's cash without that match, and the next match after it
  const ctx=k=>{const d=k===cm?t:mEnd(k),M=live().filter(isMatch),old=ed?x:M.find(y=>y.date.slice(0,7)===k)||null,base=r3(cashAt(d)-(old?old.amount:0)),nx=M.filter(y=>y.date>d&&(!old||y.id!==old.id)).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;return{d,old,base,nx}};
@@ -1181,6 +1225,7 @@ function reconSheet(x){
  <div class="acts">${ed?'<button type="button" class="btn dan" data-a="del">Delete</button>':''}<button class="btn pri">Record adjustment</button></div></form>`,fd=>{
   const k=ed?k0:String(fd.get('m')),v=String(fd.get('amt')||'').trim(),bank=r3(+v);
   if(v===''||!isFinite(bank)){toast('Enter the bank balance');return false}
+  if(archStop(k+'-01'))return false;
   const c=ctx(k),a=r3(bank-c.base);
   if(!c.old&&Math.abs(a)<0.0005){toast('Already matches');return}
   const o=c.old?{...c.old}:{id:uid(),note:'Balance check'};
@@ -1217,11 +1262,12 @@ function startSheet(){
 function confirmSheet(title,text,btn,fn){cur=null;sheet(`<form><div class="sh"><h2>${title}</h2>${X}</div><p style="margin-top:10px">${text}</p><div class="acts"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn solid">${btn}</button></div></form>`,()=>{setTimeout(fn,0)})}
 function delCur(){
  const c=cur;if(!c)return;
- if(c.kind==='items'||c.kind==='debts'){const k=c.kind,o=S[k].find(x=>x.id===c.o.id)||c.o,key=k==='items'?'itemId':'debtId',ents=S.txns.filter(x=>x[key]===o.id),tot=r3(ents.filter(x=>!x.void).reduce((a,x)=>a+x.amount,0));
-  confirmSheet('Delete '+esc(o.name)+'?',ents.length?`This also deletes the ${nEnt(ents.length)} it posted, totalling ${fmt(tot)}. Cash and the forecast change to match.`:'It has nothing posted yet.','Delete',()=>{const po=JSON.parse(JSON.stringify(o)),pe=JSON.parse(JSON.stringify(ents)),ids=new Set(ents.map(x=>x.id));
+ if(c.kind==='items'||c.kind==='debts'){const k=c.kind,o=S[k].find(x=>x.id===c.o.id)||c.o,key=k==='items'?'itemId':'debtId',ents=S.txns.filter(x=>x[key]===o.id),tot=r3(ents.filter(x=>!x.void).reduce((a,x)=>a+x.amount,0)),ar=ents.filter(x=>!x.void&&isArch(x.date)),ay=[...new Set(ar.map(x=>x.date.slice(0,4)))].sort();
+  confirmSheet('Delete '+esc(o.name)+'?',ents.length?`This also deletes the ${nEnt(ents.length)} it posted, totalling ${fmt(tot)}.${ar.length?` ${ar.length} of them ${ar.length>1?'are':'is'} in ${ay.join(', ')} (archived).`:''} Cash and the forecast change to match.`:'It has nothing posted yet.','Delete',()=>{const po=JSON.parse(JSON.stringify(o)),pe=JSON.parse(JSON.stringify(ents)),ids=new Set(ents.map(x=>x.id));
    S[k]=S[k].filter(x=>x.id!==o.id);remove(k,o.id);S.txns=S.txns.filter(x=>!ids.has(x.id));ents.forEach(x=>remove('txns',x.id));
    if(view==='debt')location.hash='debts';render();toast(c.label+' deleted'+(ents.length?' with '+nEnt(ents.length):''),()=>{upsert(k,po);pe.forEach(x=>upsert('txns',x));render()})});
   return}
+ if(c.kind==='txns'&&archStop((S.txns.find(x=>x.id===c.o.id)||c.o).date))return;
  close();const prev=JSON.parse(JSON.stringify(c.o)),k=c.kind;
  if(k==='txns'&&c.o.auto)upsert('txns',{...prev,void:1});else{S[k]=S[k].filter(x=>x.id!==prev.id);remove(k,prev.id)}
  render();toast(c.label+' deleted',()=>{upsert(k,prev);render()});
@@ -1307,8 +1353,8 @@ function rDebt(){
  <p class="hint">Edit debt is for fixing how the debt was set up. It rewrites every instalment, including past ones.</p>`;
 }
 // Save or remove one event, then bring the posted entries back in line
-function saveEv(d,v){d.ev=(d.ev||[]).filter(e=>e.id!==v.id).concat(v);upsert('debts',d);const r=syncDebt(d),p=postDue();render();const m=syncMsg(r,p);toast(EVN[v.type]+' saved'+(m?', '+m:''))}
-function delEv(d,v){confirmSheet('Remove this '+EVN[v.type].toLowerCase()+'?','The schedule goes back to how it would be without it.','Remove',()=>{d.ev=(d.ev||[]).filter(e=>e.id!==v.id);upsert('debts',d);const r=syncDebt(d),p=postDue();render();const m=syncMsg(r,p);toast('Removed'+(m?', '+m:''))})}
+function saveEv(d,v,f){if(!archOk('debts',{...d,ev:(d.ev||[]).filter(e=>e.id!==v.id).concat(v)},f))return false;d.ev=(d.ev||[]).filter(e=>e.id!==v.id).concat(v);upsert('debts',d);const r=syncDebt(d),p=postDue();render();const m=syncMsg(r,p);toast(EVN[v.type]+' saved'+(m?', '+m:''))}
+function delEv(d,v){confirmSheet('Remove this '+EVN[v.type].toLowerCase()+'?','The schedule goes back to how it would be without it.'+(c=>c.n?' '+archTxt(c):'')(archDiff('debts',without(d,v))),'Remove',()=>{d.ev=(d.ev||[]).filter(e=>e.id!==v.id);upsert('debts',d);const r=syncDebt(d),p=postDue();render();const m=syncMsg(r,p);toast('Removed'+(m?', '+m:''))})}
 const without=(d,v)=>({...d,ev:(d.ev||[]).filter(e=>!v||e.id!==v.id)});
 const dueAfter=(dd,date)=>r3(plan(dd).rows.filter(r=>r.date>date).reduce((a,r)=>a+r.amt,0));
 const evActs=v=>`<div class="acts">${v?'<button type="button" class="btn dan" data-a="dx-evdel">Remove</button>':''}<button class="btn pri">Save</button></div>`;
@@ -1325,7 +1371,7 @@ function extraSheet(d,v){
   if(!date||!(amount>0)){toast('Enter a date and an amount');return false}
   if(!R){toast('No instalments are due after that date');return false}
   if(amount>R+0.0005){toast('More than the '+fmt(R)+' still due. Use Settle early instead');return false}
-  saveEv(d,{id:v?v.id:uid(),type:'extra',date,amount,mode:fd.get('mode')==='inst'?'inst':'term'})});
+  return saveEv(d,{id:v?v.id:uid(),type:'extra',date,amount,mode:fd.get('mode')==='inst'?'inst':'term'},f)});
  const f=$('#sheet form'),res=m=>{const dt=vd(f.date.value);if(!dt)return null;const P=plan({...base,ev:(base.ev||[]).concat({id:'~',type:'extra',date:dt,amount:r3(+f.amount.value||0),mode:m})}),fu=P.rows.filter(r=>r.date>dt);return{n:fu.length,ins:fu[0]?fu[0].amt:0,l:fu[fu.length-1]}};
  const upd=()=>{const dt=vd(f.date.value);if(!dt){$('#xp-pv').innerHTML='';return}const a=res('term'),b=res('inst'),c=f.mode.value==='inst'?b:a,bf=plan(base).rows.filter(r=>r.date>dt),bl=bf[bf.length-1],R=r3(bf.reduce((x,r)=>x+r.amt,0)),amt=r3(+f.amount.value||0);
   $('#xp-r1').textContent=a.l?`${a.n} payments of ${fmt(a.ins)}, last ${fmt(a.l.amt)} on ${dlf(a.l.date)}`:amt?'Pays it off':'';$('#xp-r2').textContent=b.l?`${b.n} payments of ${fmt(b.ins)}, last ${fmt(b.l.amt)} on ${dlf(b.l.date)}`:amt?'Pays it off':'';
@@ -1340,7 +1386,7 @@ function settleSheet(d,v){
  <div class="pv" id="st-pv"></div>${evActs(v)}</form>`,fd=>{
   const date=vd(fd.get('date')),amount=r3(+fd.get('amount'));if(!date||!(amount>0)){toast('Enter a date and an amount');return false}
   if(!dueAfter(base,date)){toast('No instalments are due after that date');return false}
-  saveEv(d,{id:v?v.id:uid(),type:'settle',date,amount})});
+  return saveEv(d,{id:v?v.id:uid(),type:'settle',date,amount},f)});
  const f=$('#sheet form'),upd=()=>{const dt=vd(f.date.value);if(!dt){$('#st-pv').innerHTML='';return}const due=dueAfter(base,dt),a=r3(+f.amount.value||0),g=r3(due-a);
   $('#st-pv').innerHTML=`<div><span>Still due after ${dl(dt)}</span><b>${fmt(due)}</b></div><div><span>You pay</span><b>${fmt(a)}</b></div><div><span>${g>=0?'Settlement discount':'Fee'}</span><b>${fmt(Math.abs(g))}</b></div><div><span>Cash goes down by</span><b>${fmt(a)}</b></div><div><span>${esc(d.name)} closes on</span><b>${dlf(dt)}</b></div>`};
  f.addEventListener('input',upd);upd();
@@ -1352,7 +1398,7 @@ function postponeSheet(d,v){
  sheet(`<form><div class="sh"><h2>Postpone an instalment · ${esc(d.name)}</h2>${X}</div><p class="hint">For a month the bank deferred. That instalment is skipped and one is added after the last one.</p>
  <label class="f">Instalment<select name="on">${opts.map(r=>`<option value="${r.date}"${r.date===sel?' selected':''}>${dlf(r.date)} · ${fmt(r.amt)}</option>`).join('')}</select></label>
  <label class="f">Deferral fee (KWD) <small>optional</small><input name="fee" type="number" step="0.001" min="0" inputmode="decimal" placeholder="0.000" value="${v&&v.fee?v.fee:''}"></label>
- <div class="pv" id="pp-pv"></div>${evActs(v)}</form>`,fd=>{const on=String(fd.get('on'));saveEv(d,{id:v?v.id:uid(),type:'postpone',date:on,on,fee:r3(+fd.get('fee')||0)})});
+ <div class="pv" id="pp-pv"></div>${evActs(v)}</form>`,fd=>{const on=String(fd.get('on'));return saveEv(d,{id:v?v.id:uid(),type:'postpone',date:on,on,fee:r3(+fd.get('fee')||0)},f)});
  const f=$('#sheet form'),upd=()=>{const l=rows[rows.length-1],nd=addM(l.date,1,pd(f.on.value).getDate());$('#pp-pv').innerHTML=`<div><span>Skipped</span><b>${dlf(f.on.value)}</b></div><div><span>Added at the end</span><b>${dlf(nd)}</b></div><div><span>Debt-free</span><b>${ml(nd.slice(0,7))} (1 month later)</b></div>`};
  f.addEventListener('change',upd);upd();
 }
@@ -1365,7 +1411,7 @@ function termsSheet(d,v){
  <div class="pv" id="tm-pv"></div>${evActs(v)}</form>`,fd=>{
   const from=vd(fd.get('from')),last=vd(fd.get('last')),inst=r3(+fd.get('inst')),lastAmt=r3(+fd.get('lastAmt'));
   if(!from||!last||!(inst>0)||!(lastAmt>0)){toast('Fill in every field');return false}if(last<from){toast('Last instalment is before the start');return false}
-  saveEv(d,{id:v?v.id:uid(),type:'terms',date:from,inst,lastAmt,last})});
+  return saveEv(d,{id:v?v.id:uid(),type:'terms',date:from,inst,lastAmt,last},f)});
  const f=$('#sheet form'),upd=()=>{const from=vd(f.from.value),last=vd(f.last.value);if(!from||!last||last<from){$('#tm-pv').innerHTML='';return}
   const P2=plan({...base,ev:(base.ev||[]).concat({id:'~',type:'terms',date:from,inst:r3(+f.inst.value||0),lastAmt:r3(+f.lastAmt.value||0),last})}),fu=P2.rows.filter(r=>r.date>=from),tot=r3(fu.reduce((a,r)=>a+r.amt,0)),was=r3(P.rows.filter(r=>r.date>=from).reduce((a,r)=>a+r.amt,0));
   $('#tm-pv').innerHTML=`<div><span>Payments from ${dl(from)}</span><b>${fu.length}</b></div><div><span>Total of those payments</span><b>${fmt(tot)}</b></div><div><span>Before the change</span><b>${fmt(was)}</b></div>`};
@@ -1395,7 +1441,7 @@ const loadLib=k=>{const[src,ok]=LIB[k];return ok()?Promise.resolve():new Promise
 const XINC=REC_INC,XEXP=REC_EXP;
 const XCOL=['Month',...XINC,'Total recurring income',...XEXP,'Debt instalments','Total recurring expenses','Investments','Net','Incentives','Deficit','Extras','Total net monthly','Cash end','Comments','Remaining debt'];
 const XNUM=XCOL.map((c,i)=>i>0&&c!=='Comments');
-function expYears(){const cy=+today().slice(0,4);return{past:pastYears(),fut:[cy,cy+1,cy+2].map(String)}}
+function expYears(){const cy=+today().slice(0,4);const o=+openY(),ly=o<cy&&(S.settings.start.slice(0,4)<=String(o)||S.hist.some(h=>h.m.startsWith(String(o))))?[o]:[];return{past:pastYears(),fut:[...ly,cy,cy+1,cy+2].map(String)}}
 /* One month, split by category. Actuals from entries up to today, forecast from items, debts and future entries after today, imported totals before tracking. */
 function mBreak(k){
  const t=today(),st=S.settings.start,o={k,inc:{},exp:{},dinst:0,inv:0,def:0,ext:0,xd:[],incv:incMonth(k)},add=(m,c,v)=>m[c]=(m[c]||0)+v;
@@ -1428,7 +1474,7 @@ function exportSheet(){
  sheet(`<form><div class="sh"><h2>Export</h2>${X}</div><p class="hint">The month-by-month table for each year you pick, in KWD with 3 decimals, with a total for each year.</p>
  <div class="xg"><p class="lab">Format</p><div class="seg" style="margin-top:0">${seg('fmt',[['xlsx','Excel'],['pdf','PDF']],'pdf')}</div></div>
  <div class="xg"><p class="lab">Past years</p>${past.length?`<div class="ychk">${past.map(chip).join('')}</div>`:'<p class="hint" style="margin:0">None yet. Years load here once they are in Past years.</p>'}</div>
- <div class="xg"><p class="lab">This year and forecast</p><div class="ychk">${fut.map(chip).join('')}</div></div>
+ <div class="xg"><p class="lab">${+fut[0]<+cy?'Last year, this year and forecast':'This year and forecast'}</p><div class="ychk">${fut.map(chip).join('')}</div></div>
  <p class="hint" id="ex-sum"></p>
  <div class="acts"><button class="btn pri" id="ex-go">Export</button></div></form>`,fd=>{
   const ys=fd.getAll('y').sort(),f=fd.get('fmt');if(!ys.length){toast('Pick at least one year');return false}
@@ -1533,7 +1579,7 @@ async function exportPdf(ys){
 const ACT={
  close,del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
  fab:()=>view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
- mprev:()=>{const lo=today().slice(0,4)+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
+ mprev:()=>{const lo=openY()+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
  keep:()=>{sample=false;saveAll();render();toast('Saved. Edit or delete the sample entries any time.')},
  fresh:()=>{S=empty();sample=false;render();startSheet()},
  retry:()=>location.reload(),
@@ -1565,6 +1611,23 @@ document.addEventListener('click',e=>{
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){hidePop();close()}});
+
+/* ---------- fixed heading row ----------
+   Every .tbw table gets a copy of its heading row that sticks under the top bar while the page scrolls.
+   The copy sits exactly over the real one, takes its column widths and scrolls sideways with the table. */
+const thFit=w=>{const t=w.querySelector('.tbw>table'),s=w.querySelector('.ths'),c=s.firstChild,H=t.tHead.offsetHeight+1,W=t.getBoundingClientRect().width,a=[...t.tHead.rows[0].cells],b=c.tHead.rows[0].cells;
+ if(!W)return;c.style.width=W+'px';a.forEach((x,i)=>b[i].style.width=x.getBoundingClientRect().width+'px');c.tHead.rows[0].style.height=t.tHead.offsetHeight+'px';s.style.height=H+'px';s.parentNode.style.marginBottom=-H+'px';s.scrollLeft=w.querySelector('.tbw').scrollLeft};
+const thRO=new ResizeObserver(es=>new Set(es.map(e=>e.target.closest('.tw')).filter(Boolean)).forEach(thFit));
+function fixHeads(){
+ $$('.tbw').forEach(b=>{const t=b.querySelector(':scope>table');if(!t||!t.tHead||b.parentNode.classList.contains('tw'))return;
+  const w=document.createElement('div'),k=document.createElement('div'),s=document.createElement('div'),c=t.cloneNode(false);
+  w.className='tw'+(b.classList.contains('fit')?' fit':'');k.className='thw';k.setAttribute('aria-hidden','true');s.className='ths';c.removeAttribute('id');c.append(t.tHead.cloneNode(true));s.append(c);k.append(s);
+  b.before(w);w.append(k,b);
+  b.addEventListener('scroll',()=>{if(s.scrollLeft!==b.scrollLeft)s.scrollLeft=b.scrollLeft},{passive:true});
+  s.addEventListener('scroll',()=>{if(b.scrollLeft!==s.scrollLeft)b.scrollLeft=s.scrollLeft},{passive:true});
+  thFit(w);thRO.observe(t);[...t.tHead.rows[0].cells].forEach(x=>thRO.observe(x))})}
+new MutationObserver(fixHeads).observe(document.body,{childList:true,subtree:true});
+{const hd=$('.hd'),f=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');new ResizeObserver(f).observe(hd);f()}
 
 /* ---------- render ---------- */
 const VIEWS={overview:rOverview,forecast:rForecast,more:rMore,recurring:rRecurring,debt:rDebt,kids:rKids,incentives:rIncentives,past:rPast,debts:rDebts,setup:rSetup},GROUP={recurring:'more',incentives:'more',past:'more',debts:'more',debt:'more',kids:'more',setup:'more'};
