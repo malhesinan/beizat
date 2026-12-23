@@ -424,7 +424,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.4.0';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.5.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2'];
 const SQL=`create table if not exists public.beizat_records (
@@ -559,12 +559,17 @@ const nextInst=d=>{const f=futSched(d);return f.length?f[0].amt:0};
 const schedTotal=d=>r3(sched(d).reduce((a,e)=>a+e.amt,0));
 const debtEnd=d=>{const P=plan(d);return P.settled?P.settled.date:(P.rows.length?P.rows[P.rows.length-1].date:'')};
 function debtFree(){let m='';for(const d of S.debts){if(debtLeft(d)<=0)continue;const e=debtEnd(d);if(e>today()&&e>m)m=e}return m?ml(m.slice(0,7)):''}
-function autopost(){
- const t=today(),st=S.settings.start,have=new Set(S.txns.map(x=>x.id)),add=[];
- for(const it of S.items)for(const d of occ(it,st,t)){const id='a_'+it.id+'_'+d;if(have.has(id))continue;have.add(id);const x={id,date:d,type:it.type,amount:it.amount,cat:it.cat,note:it.name,itemId:it.id,auto:1};if(it.freq!=='once')x.rec=1;add.push(x)}
- for(const db of S.debts)for(const p of dPays(db)){if(p.date<st||p.date>t||have.has(p.id))continue;have.add(p.id);const x={id:p.id,date:p.date,type:'expense',amount:p.amt,cat:DCAT,note:p.note,debtId:db.id,auto:1};if(p.k==='inst')x.rec=1;if(p.k==='fee')x.fee=1;if(p.ev)x.ev=p.ev;add.push(x)}
- S.txns.push(...add);return add;
+/* Entries that recurring items and debts make between two dates and that are not saved yet.
+   autopost() saves the ones due by today; Overview shows the later ones as planned (2.5.0), never saved. */
+function dueEntries(from,to){
+ const have=new Set(S.txns.map(x=>x.id)),add=[];
+ for(const it of S.items)for(const d of occ(it,from,to)){const id='a_'+it.id+'_'+d;if(have.has(id))continue;have.add(id);const x={id,date:d,type:it.type,amount:it.amount,cat:it.cat,note:it.name,itemId:it.id,auto:1};if(it.freq!=='once')x.rec=1;add.push(x)}
+ for(const db of S.debts)for(const p of dPays(db)){if(p.date<from||p.date>to||have.has(p.id))continue;have.add(p.id);const x={id:p.id,date:p.date,type:'expense',amount:p.amt,cat:DCAT,note:p.note,debtId:db.id,auto:1};if(p.k==='inst')x.rec=1;if(p.k==='fee')x.fee=1;if(p.ev)x.ev=p.ev;add.push(x)}
+ return add;
 }
+function autopost(){const add=dueEntries(S.settings.start,today());S.txns.push(...add);return add}
+// Everything in a month: saved entries plus recurring ones still to come
+function monthRows(k){const n=addD(today(),1),a=[k+'-01',n,S.settings.start].sort()[2],b=mEnd(k);return live().filter(x=>x.date.startsWith(k)).concat(a<=b?dueEntries(a,b):[])}
 const xName=x=>x.type==='adjust'?'Balance adjustment':(x.note||x.cat||'Entry');
 function monthAct(k,upto){const o={rin:0,rout:0,rinv:0,def:0,ext:0,xd:[]};for(const x of live())if(x.date.startsWith(k)&&(!upto||x.date<=upto)){const c=cls(x);if(c==='def')o.def-=x.amount;else if(c==='ext'){o.ext+=sgn(x)*x.amount;o.xd.push({n:xName(x),d:x.date,a:sgn(x)*x.amount})}else o[c]+=x.amount}return o}
 function avgDef(){const cm=today().slice(0,7),st=S.settings.start.slice(0,7);let t=0,n=0;for(let i=1;i<=12;i++){const k=addM(cm+'-01',-i,1).slice(0,7);if(k<st)break;n++;t+=live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).reduce((a,x)=>a+x.amount,0)}return{avg:n?r3(t/n):0,n}}
@@ -708,14 +713,15 @@ function rOverview(){
 }
 function txKind(x){return x.type==='expense'&&x.debtId?'debt':x.type}
 function rowTx(x,wd){
+ const pr=x.rec&&!wd&&x.date>today(); // planned recurring: the badge says recurring, the tag says planned
  const k=txKind(x),nm=x.type==='adjust'?'Balance adjustment':x.type==='deficit'?'Deficit':(x.note||x.cat||'Entry'),c=cls(x);
- const meta=x.type==='adjust'?(isMatch(x)?'Bank balance '+fmt(x.bank)+' · '+dl(x.date):'Matched to bank balance'):x.type==='deficit'?(x.date>today()?'From savings · '+dl(x.date):'Taken from savings · '+dl(x.date)):x.type==='investment'?'Investment · '+(wd?dl(x.date):c==='ext'?'One-time':'Recurring'):(x.cat||'')+' · '+(wd?dl(x.date):c==='ext'?'One-time':'Recurring');
+ const meta=x.type==='adjust'?(isMatch(x)?'Bank balance '+fmt(x.bank)+' · '+dl(x.date):'Matched to bank balance'):x.type==='deficit'?(x.date>today()?'From savings · '+dl(x.date):'Taken from savings · '+dl(x.date)):x.type==='investment'?pr?'Investment':'Investment · '+(wd?dl(x.date):c==='ext'?'One-time':'Recurring'):pr?x.cat||'':(x.cat||'')+' · '+(wd?dl(x.date):c==='ext'?'One-time':'Recurring');
  const plus=x.type==='income'||(x.type==='adjust'&&x.amount>=0);
  return`<button class="tx" data-tx="${esc(x.id)}">${tile(k,c==='rin'||c==='rout'||c==='rinv')}<span><b>${esc(nm)}</b><small>${esc(meta)}${x.date>today()?'<em class="tag pl">Planned</em>':''}</small></span><span class="amt ${x.type==='income'?'inc':x.type==='investment'?'invc':''}">${plus?'+':'−'}${fmt(Math.abs(x.amount))}</span></button>`;
 }
 function rList(){
  const el=$('#alist');if(!el)return;
- let rows=live().filter(x=>x.date.startsWith(actMonth));
+ let rows=monthRows(actMonth);
  if(actFilter!=='all')rows=rows.filter(x=>x.type===actFilter);
  const qq=actQ.trim().toLowerCase();if(qq)rows=rows.filter(x=>((x.note||'')+' '+(x.cat||'')).toLowerCase().includes(qq));
  rows.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
@@ -728,14 +734,14 @@ function rList(){
 function rActivity(){
  const el=$('#act');if(!el)return;
  if(actMonth<today().slice(0,4)+'-01')actMonth=today().slice(0,4)+'-01';
- const k=actMonth,rows=live().filter(x=>x.date.startsWith(k)),pl=rows.filter(x=>x.date>today()).length,sm=t=>rows.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
+ const k=actMonth,rows=monthRows(k),plr=rows.filter(x=>x.date>today()),pl=plr.length,pn=r3(plr.reduce((a,x)=>a+sgn(x)*x.amount,0)),sm=t=>rows.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
  const inc=sm('income')+incMonth(k),exp=sm('expense'),inv=sm('investment'),def=sm('deficit'),net=inc-exp-inv-def+sm('adjust'),cats={};
  rows.filter(x=>x.type==='expense').forEach(x=>{const c=x.cat||'Other';cats[c]=(cats[c]||0)+x.amount});
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl[0]?cl[0][1]:1,rc=new Set(rows.filter(x=>x.type==='expense'&&!x.debtId&&cls(x)==='rout').map(x=>x.cat||'Other'));
  el.innerHTML=`
  <div class="vh2"><h2>Activity</h2><div class="mnav"><button class="btn sq" data-a="mprev" aria-label="${k<=today().slice(0,4)+'-01'?'Past years':'Previous month'}">‹</button><b>${ml(k)}</b><button class="btn sq" data-a="mnext" aria-label="Next month">›</button>${k!==today().slice(0,7)?'<button class="btn sm" data-a="mnow">This month</button>':''}</div></div>
  <div class="figs"><div><p class="lab">Income</p><p class="n inc">${fmt(inc)}</p></div><div><p class="lab">Expenses</p><p class="n">${fmt(exp)}</p></div><div><p class="lab">Investments</p><p class="n invc">${fmt(inv)}</p></div><div><p class="lab">Deficits</p><p class="n">${fmt(def)}</p></div><div><p class="lab">Net</p><p class="n ${net<0?'neg':''}">${fmt(net)}</p></div></div>
- ${pl?`<p class="hint">${k>today().slice(0,7)?'All planned: these count in the forecast and in cash on their dates.':`Includes ${nEnt(pl)} planned for later this month.`}</p>`:''}
+ ${pl?`<p class="hint">${k>today().slice(0,7)?'All planned: these count in the forecast and in cash on their dates.':`Includes ${pl} planned for later this month: ${fmt(pn)} net.`}</p>`:''}
  <div class="alay">
   <div><div class="tools">${[['all','All'],['income','Income'],['expense','Expenses'],['investment','Investments'],['deficit','Deficits']].map(([v,l])=>`<button class="fchip${actFilter===v?' on':''}" data-f="${v}">${l}</button>`).join('')}<input id="aq" type="search" placeholder="Search" aria-label="Search entries" value="${esc(actQ)}"></div><div id="alist"></div></div>
   <div class="card"><h2>Where it went</h2>${cl.length?cl.slice(0,8).map(([c,v])=>`<div class="hb"><span>${esc(c)}${rc.has(c)?'<svg class="rcat" role="img" aria-label="Recurring"><use href="#i-rec"/></svg>':''}</span><div class="track"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span class="amt">${fmt(v)}</span></div>`).join(''):'<p class="empty">No expenses this month.</p>'}${inv?`<p class="hint">Plus ${fmt(inv)} invested.</p>`:''}${def?`<p class="hint">Plus ${fmt(def)} in deficits taken from savings.</p>`:''}</div>
@@ -1384,14 +1390,14 @@ function lockSheet(x){
  const d=S.debts.find(t=>t.id===x.debtId);cur=null;
  sheet(`<div class="sh"><h2>${esc(x.note||'Debt payment')}</h2>${X}</div>
  <div class="pv"><div><span>Date</span><b>${dlf(x.date)}</b></div><div><span>Amount</span><b>${fmt(x.amount)}</b></div><div><span>Category</span><b>${esc(x.cat||DCAT)}</b></div></div>
- <p class="hint" style="margin-top:12px">🔒 This payment is part of ${esc(d?d.name:'a debt')}. It can't be changed on its own. Extra payments, early settlement, postponing and new terms are all on the debt's page.</p>
+ <p class="hint" style="margin-top:12px">🔒 ${x.date>today()?`Planned: it posts itself on ${dlf(x.date)}. `:''}This payment is part of ${esc(d?d.name:'a debt')}. It can't be changed on its own. Extra payments, early settlement, postponing and new terms are all on the debt's page.</p>
  <div class="acts">${d?`<a class="btn pri" href="#debt/${encodeURIComponent(d.id)}">Open ${esc(d.name)}</a>`:''}</div>`);
 }
 function lockItemSheet(x){
  const it=S.items.find(t=>t.id===x.itemId);cur=null;
  sheet(`<div class="sh"><h2>${esc(x.note||'Entry')}</h2>${X}</div>
  <div class="pv"><div><span>Date</span><b>${dlf(x.date)}</b></div><div><span>Amount</span><b>${fmt(x.amount)}</b></div><div><span>Category</span><b>${esc(x.type==='investment'?'Investment':x.cat||'—')}</b></div></div>
- <p class="hint" style="margin-top:12px">🔒 Posted by ${esc(it?it.name:'an item')}. It can't be changed on its own: edit the item and every entry it posted follows. For a one-off difference in a month, add an entry with +.</p>
+ <p class="hint" style="margin-top:12px">🔒 ${x.date>today()?`Planned: ${esc(it?it.name:'an item')} posts it on ${dlf(x.date)}. It can't be changed on its own: editing the item changes it, and every entry it already posted.`:`Posted by ${esc(it?it.name:'an item')}. It can't be changed on its own: edit the item and every entry it posted follows.`} For a one-off difference in a month, add an entry with +.</p>
  <div class="acts">${it?'<button type="button" class="btn pri" data-a="lk-item">Edit '+esc(it.name)+'</button>':''}</div>`);
  lkItem=it||null;
 }
@@ -1562,7 +1568,7 @@ document.addEventListener('click',e=>{
  if(d.py){pastYear=d.py;rPast();return}
  if(d.ic){const[k,t]=d.ic.split('|');incSheet(k,t);return}
  if(d.iy){hidePop();incYear=d.iy;if(view==='incentives'){e.preventDefault();rIncGrid()}return}
- if(d.tx){const x=S.txns.find(t=>t.id===d.tx);if(x)(x.debtId&&x.auto?lockSheet:x.itemId&&x.auto?lockItemSheet:x.type==='deficit'?defSheet:isMatch(x)?reconSheet:txSheet)(x);return}
+ if(d.tx){const x=S.txns.find(t=>t.id===d.tx)||(view==='overview'?monthRows(actMonth).find(t=>t.id===d.tx):null);if(x)(x.debtId&&x.auto?lockSheet:x.itemId&&x.auto?lockItemSheet:x.type==='deficit'?defSheet:isMatch(x)?reconSheet:txSheet)(x);return}
  if(d.it){const x=S.items.find(t=>t.id===d.it);if(x)itemSheet(x);return}
  if(b.dataset.dev){const dd=curDebt(),v=dd&&(dd.ev||[]).find(x=>x.id===b.dataset.dev);if(v)EVS[v.type](dd,v);return}
  if(b.dataset.kid){const x=KB().kids.find(k=>k.id===b.dataset.kid);if(x)kKidSheet(x);return}
