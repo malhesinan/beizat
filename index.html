@@ -460,7 +460,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist','notes'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.10.1';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.10.2';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2','Anniversary'];
 const SQL=`create table if not exists public.beizat_records (
@@ -965,7 +965,7 @@ function importRows(rows){
 }
 function bindImp(){const f=$('#hist-file');if(!f)return;f.onchange=async()=>{const file=f.files[0];if(!file)return;const msg=$('#hist-msg');msg.textContent='Reading '+file.name+'…';
  try{if(/\.csv$/i.test(file.name)){importRows(csvRows(await file.text()))}
-  else{if(!window.XLSX)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  else{if(!window.XLSX)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/xlsx-0.18.5.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true}))}}
  catch(e){console.error(e);msg.textContent='Could not read that file. Try saving it as CSV.'}
  f.value=''}}
@@ -1512,7 +1512,8 @@ function lockItemSheet(x){
 let lkItem=null;
 
 /* ---------- export ---------- */
-const LIB={xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX],jspdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf],at:['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',()=>window.jspdf&&window.jspdf.jsPDF.API.autoTable],exceljs:['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',()=>window.ExcelJS]};
+/* The PDF and Excel libraries are this app's own files (vendor/, see vendor/README.md): the unchanged files of their npm packages, never an outside server. */
+const LIB={xlsx:['vendor/xlsx-0.18.5.full.min.js',()=>window.XLSX],jspdf:['vendor/jspdf-2.5.1.umd.min.js',()=>window.jspdf],at:['vendor/jspdf-autotable-3.8.2.min.js',()=>window.jspdf&&window.jspdf.jsPDF.API.autoTable],exceljs:['vendor/exceljs-4.4.0.min.js',()=>window.ExcelJS]};
 const loadLib=k=>{const[src,ok]=LIB[k];return ok()?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+k));document.head.appendChild(s)})};
 const XINC=REC_INC,XEXP=REC_EXP;
 const XCOL=['Month',...XINC,'Total recurring income',...XEXP,'Debt instalments','Total recurring expenses','Investments','Net','Incentives','Deficit','Extras','Total net monthly','Cash end','Comments','Remaining debt'];
