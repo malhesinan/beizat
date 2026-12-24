@@ -460,7 +460,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist','notes'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.9.0';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.10.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2','Anniversary'];
 const SQL=`create table if not exists public.beizat_records (
@@ -529,7 +529,7 @@ function norm(L){
   if(o.rec||(o.auto&&((o.debtId&&String(o.id).startsWith('d_'))||(o.itemId&&!once.has(String(o.itemId))))))x.rec=1;
   return x});
  s.settings.lowCash=st.lowCash===undefined||st.lowCash===''?3000:Math.max(0,+st.lowCash||0);
- s.hist=(L.hist||[]).filter(o=>o&&/^\d{4}-\d{2}$/.test(String(o.m||o.id))).map(o=>{const m=String(o.m||o.id),x={id:m,m};for(const[c]of HCOL)x[c]=c==='cash'?(o.cash===null||o.cash===undefined||o.cash===''?null:+o.cash||0):c==='def'?Math.abs(+o.def||0):+o[c]||0;return x});
+ s.hist=(L.hist||[]).filter(o=>o&&/^\d{4}-\d{2}$/.test(String(o.m||o.id))).map(o=>{const m=String(o.m||o.id),x={id:m,m};for(const[c]of HCOL)x[c]=c==='cash'?(o.cash===null||o.cash===undefined||o.cash===''?null:+o.cash||0):c==='def'?Math.abs(+o.def||0):+o[c]||0;const it=histItems(o.it);if(it.length)x.it=it;return x});
  s.incs=(L.incs||[]).filter(o=>o&&/^\d{4}-\d{2}$/.test(String(o.m||o.id))).map(o=>{const m=String(o.m||o.id),x={id:m,m};for(const[t]of ITY)x[t]=Math.max(0,+o[t]||0);return x});
  s.notes=(L.notes||[]).filter(o=>o&&o.id).map(o=>({id:String(o.id),title:String(o.title||''),body:String(o.body||''),pin:o.pin?1:0,at:isNaN(Date.parse(o.at))?new Date().toISOString():String(o.at)}));
  const kb=Array.isArray(L.kids)?L.kids[0]:L.kids;s.kids={id:'main',kids:(kb&&Array.isArray(kb.kids)?kb.kids:[]).filter(k=>k&&k.id).map(k=>({id:String(k.id),name:String(k.name||'')})),exps:(kb&&Array.isArray(kb.exps)?kb.exps:[]).filter(e=>e&&e.id).map(e=>({id:String(e.id),name:String(e.name||''),amts:Object.fromEntries(Object.entries(e.amts||{}).map(([k,v])=>[k,+v||0]).filter(([,v])=>v))}))};
@@ -909,10 +909,16 @@ function incSheet(k0,t0){
  ['#in-y','#in-m','#in-t'].forEach(q=>$(q).onchange=upd);$('#in-amt').oninput=upd;upd();
 }
 function pastYears(){const cy=openY(),Y=new Set();for(const o of S.hist)if(o.m.slice(0,4)<cy)Y.add(o.m.slice(0,4));const st=S.settings.start.slice(0,4);for(const x of live())if(x.date.slice(0,4)<cy&&x.date>=S.settings.start)Y.add(x.date.slice(0,4));return[...Y].sort()}
+// 2.10.0: an imported month can carry the items behind its totals: it = [{c,n,g,a}], c = rin | rout | dinst (loan instalment, part of Recurring out) | rinv | def | ext
+const HIC=['rin','rout','dinst','rinv','def','ext'];
+function histItems(a){return(Array.isArray(a)?a:[]).filter(x=>x&&HIC.includes(x.c)&&isFinite(+x.a)).map(x=>({c:x.c,n:String(x.n||'Entry'),g:String(x.g||''),a:+x.a}))}
+// Items are shown only when they add up to every total of the month
+function histOk(h){if(!h.it)return false;const t=c=>h.it.reduce((a,x)=>a+(x.c===c?x.a:0),0);return[[t('rin'),h.rin],[t('rout')+t('dinst'),h.rout],[t('rinv'),h.rinv],[t('def'),h.def],[t('ext'),h.ext]].every(([a,b])=>Math.abs(a-b)<0.0006)}
+const histLines=(h,c)=>h.it.filter(x=>x.c===c).map(x=>({n:x.n,sub:x.g&&x.g!==x.n&&c!=='dinst'?x.g:'',a:x.a})).sort((a,b)=>(a.sub==='Adjustment')-(b.sub==='Adjustment')||Math.abs(b.a)-Math.abs(a.a)||a.n.localeCompare(b.n));
 function archRow(k){
  const st=S.settings.start.slice(0,7),incv=incMonth(k);let r;
  if(k>=st){const a=monthAct(k);r={k,rin:a.rin,rout:a.rout,rinv:a.rinv,def:a.def,ext:a.ext,xd:a.xd,incv,cash:cashAt(mEnd(k)),src:'t'}}
- else{const h=S.hist.find(x=>x.m===k);if(!h)return{k,empty:1,incv,rin:0,rout:0,rinv:0,def:0,ext:0,xd:[],cash:null,net:0,mnet:incv};r={k,rin:h.rin,rout:h.rout,rinv:h.rinv,def:-h.def,ext:h.ext,xd:h.ext?[{n:'Imported total',a:h.ext}]:[],incv,cash:h.cash,src:'h'}}
+ else{const h=S.hist.find(x=>x.m===k);if(!h)return{k,empty:1,incv,rin:0,rout:0,rinv:0,def:0,ext:0,xd:[],cash:null,net:0,mnet:incv};r={k,rin:h.rin,rout:h.rout,rinv:h.rinv,def:-h.def,ext:h.ext,xd:h.ext?[{n:'Imported total',a:h.ext}]:[],incv,cash:h.cash,src:'h'};if(histOk(h)){r.h=h;r.xd=histLines(h,'ext')}}
  r.net=r.rin-r.rout-r.rinv;r.mnet=r.net+r.incv+r.def+r.ext;return r;
 }
 let pastYear='',impMsg='';
@@ -997,8 +1003,8 @@ const debtsAt=t=>S.debts.filter(d=>!((d.start||d.first||'')>t)).map(d=>({d,left:
 const debtAt=t=>r3(debtsAt(t).reduce((a,x)=>a+x.left,0));
 function fcRows(){const{y0,y1}=fcWin(),cm=today().slice(0,7),P=[];for(let k=y0+'-01';k<cm;k=addM(k+'-01',1,1).slice(0,7)){const r=archRow(k);r.past=1;if(r.empty)r.debt=null;else{r.dl=debtsAt(mEnd(k));r.debt=r3(r.dl.reduce((a,x)=>a+x.left,0))}P.push(r)}return{y0,y1,P,F:forecast().filter(r=>r.k<=y1+'-12')}}
 function rowCells(r,key,lc){
- // 2.3.0: tracked months (not imported totals) make every summed figure a button; incentives always can (they come from Historical incentives)
- const z=v=>Math.abs(v)<0.5?' z':'',tr=!r.empty&&r.src!=='h',bt=(c,v)=>{const t=f0(v);return(tr||c==='incv')&&!r.empty&&(c==='net'||c==='mnet'||c==='cash'||Math.abs(v)>=0.5)?`<button class="xb" data-x="${key}" data-c="${c}">${t}</button>`:t};
+ // 2.3.0: tracked months, and since 2.10.0 imported months that carry their items, make every summed figure a button; incentives always can (they come from Historical incentives)
+ const z=v=>Math.abs(v)<0.5?' z':'',tr=!r.empty&&(r.src!=='h'||!!r.h),bt=(c,v)=>{const t=f0(v);return(tr||c==='incv')&&!r.empty&&(c==='net'||c==='mnet'||c==='cash'||Math.abs(v)>=0.5)?`<button class="xb" data-x="${key}" data-c="${c}">${t}</button>`:t};
  const x=r.xd&&r.xd.length?`<button class="xb" data-x="${key}">${f0(r.ext)}</button>`:f0(r.ext),low=r.cash!==null&&r.cash!==undefined&&r.cash<lc;
  return`<td>${bt('rin',r.rin)}</td><td>${bt('rout',r.rout)}</td><td class="${z(r.rinv)}">${bt('rinv',r.rinv)}</td><td class="${r.net<0?'neg':''}">${bt('net',r.net)}</td><td class="${z(r.incv)}">${bt('incv',r.incv)}</td><td class="${z(r.def)}">${bt('def',r.def)}</td><td class="${r.ext<-0.5?'neg':''}${z(r.ext)}">${x}</td><td class="mn ${r.mnet<0?'neg':''}">${bt('mnet',r.mnet)}</td><td class="${low?'low':r.cash<0?'neg':''}">${r.cash===null||r.cash===undefined?'—':bt('cash',r.cash)}</td>`;
 }
@@ -1023,6 +1029,7 @@ function debtRows(r){
 // What each summed figure in a Forecast / Past years row is made of. Actual part: entries posted up to today
 // (as monthAct counts them); forecast part: recurring items, debt schedules (as forecast() counts them).
 function brkParts(r){
+ if(r.h)return{rin:histLines(r.h,'rin'),rout:histLines(r.h,'rout'),dinst:histLines(r.h,'dinst'),rinv:histLines(r.h,'rinv')};
  const t=today(),cm=t.slice(0,7),k=r.k,P={rin:{},rout:{},dinst:{},rinv:{}};
  const put=(g,key,n,cat,a,due,date)=>{const o=P[g][key]=P[g][key]||{n,cat:cat&&cat!==n?cat:'',a:0,d:[],due:0};o.a+=a;o.d.push(date);if(due)o.due++};
  for(const x of live()){if(!x.date.startsWith(k)||x.date>t)continue;const c=cls(x);if(c!=='rin'&&c!=='rout'&&c!=='rinv')continue;
@@ -1040,9 +1047,11 @@ function brkData(r,c){
  if(c==='rinv')return{title:'Investments',groups:[{lines:B.rinv}],total:r.rinv};
  if(c==='rout')return{title:'Recurring out',groups:[{h:'Expenses',lines:B.rout,sub:tot(B.rout)},{h:'Debt instalments',lines:B.dinst,sub:tot(B.dinst)}].filter(g=>g.lines.length),total:r.rout};
  if(c==='incv'){const o=S.incs.find(x=>x.m===k);return{title:'Incentives',groups:[{lines:ITY.filter(([y])=>o&&o[y]>0).map(([y,l,cl])=>({n:l,a:o[y],sw:cl}))}],total:r.incv}}
+ if(c==='def'&&r.h)return{title:'Deficits',groups:[{lines:histLines(r.h,'def').map(x=>({n:x.n,sub:'Taken from savings',a:-x.a}))}],total:r.def,signed:1};
  if(c==='def')return{title:'Deficits',groups:[{lines:live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({n:'Deficit',sub:(x.date>t?'Planned · ':'Taken from savings · ')+dmo(x.date),a:-x.amount}))}],total:r.def,signed:1};
  if(c==='net')return{title:'Net',groups:[{lines:[{n:'Recurring in',a:r.rin,x:'rin'},{n:'Recurring out',a:-r.rout,x:'rout'},{n:'Investments',a:-r.rinv,x:'rinv'}]}],total:r.net,signed:1};
  if(c==='mnet')return{title:'Monthly net',groups:[{lines:[{n:'Net',a:r.net,x:'net'},{n:'Incentives',a:r.incv,x:'incv'},{n:'Deficits',a:r.def,x:'def'},{n:'Extras',a:r.ext,x:'ext'}]}],total:r.mnet,signed:1};
+ if(c==='cash'&&r.h){const pk=addM(k+'-01',-1,1).slice(0,7),p=S.hist.find(x=>x.m===pk),has=p&&p.cash!==null,prev=has?p.cash:r3(r.cash-r.mnet),gap=r3(r.cash-prev-r.mnet),L=[{n:has?'Cash end '+ml(pk):'Opening cash',a:prev,plain:1},{n:'Monthly net',a:r.mnet,x:'mnet'}];if(Math.abs(gap)>=0.5)L.push({n:'Changed since import',sub:'Incentives edited after these months were loaded',a:gap});return{title:'Cash end',groups:[{lines:L}],total:r.cash,signed:1}}
  if(c==='cash'){const st=S.settings.start,first=k===st.slice(0,7),prev=r3(r.cash-r.mnet);return{title:'Cash end',groups:[{lines:[{n:first?'Starting cash':'Cash end '+ml(addM(k+'-01',-1,1).slice(0,7)),sub:first?dl(st):'',a:prev,plain:1},{n:'Monthly net',a:r.mnet,x:'mnet'}]}],total:r.cash,signed:1}}
 }
 const BRK_T={rin:'Recurring in',rout:'Recurring out',rinv:'Investments',net:'Net',incv:'Incentives',def:'Deficits',mnet:'Monthly net',cash:'Cash end'};
@@ -1060,7 +1069,7 @@ function brkPop(r,c,key){
  const link=c==='incv'?`<p class="pn"><a href="#incentives" data-iy="${r.k.slice(0,4)}">Open Incentives, ${r.k.slice(0,4)} ›</a></p>`:'';
  return`<h3>${BRK_T[c]} · ${ml(r.k)}</h3>${body}<div class="pr pt"><span>${sg?BRK_T[c]:'Total'}</span><span class="amt">${f0(B.total)}</span></div>${note?`<p class="pn">${esc(note)}</p>`:''}${link}`;
 }
-const extrasPop=r=>{const tot=r.xd.reduce((a,x)=>a+x.a,0);return`<h3>Extras · ${ml(r.k)}</h3>${r.xd.map(x=>`<div class="pr"><span>${esc(x.n)}${x.d?`<br><small>${dl(x.d)}</small>`:''}</span><span class="amt ${x.a<0?'neg':'inc'}">${x.a<0?'':'+'}${f0(x.a)}</span></div>`).join('')}<div class="pr pt"><span>Total</span><span class="amt">${f0(tot)}</span></div>`};
+const extrasPop=r=>{const tot=r.xd.reduce((a,x)=>a+x.a,0);return`<h3>Extras · ${ml(r.k)}</h3>${r.xd.map(x=>`<div class="pr"><span>${esc(x.n)}${x.d||x.sub?`<br><small>${x.d?dl(x.d):esc(x.sub)}</small>`:''}</span><span class="amt ${x.a<0?'neg':'inc'}">${x.a<0?'':'+'}${f0(x.a)}</span></div>`).join('')}<div class="pr pt"><span>Total</span><span class="amt">${f0(tot)}</span></div>`};
 const debtPop=r=>`<h3>Debt end · ${ml(r.k)}</h3>${debtRows(r).map(x=>`<div class="pr"><span>${esc(x.n)}${x.off?'<em class="tag">Paid off</em>':''}<br><small>${esc(x.sub)}</small></span><span class="amt">${f0(x.left)}</span></div>`).join('')}<div class="pr pt"><span>Total</span><span class="amt">${f0(r.debt)}</span></div>`;
 function showPop(btn,html,label){
  const pop=$('#pop'),inPop=!pop.hidden&&pop.contains(btn),b=inPop?null:btn.getBoundingClientRect(),top0=parseFloat(pop.style.top)||8,left0=parseFloat(pop.style.left)||12;
