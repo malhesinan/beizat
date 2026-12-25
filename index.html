@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pWCEtQBUp7mgWaeo70SUQhTvpGLbZC6K1h+DgPWstbM=' 'sha256-xsq5N28u6nqiojLgohDUbbKmBvT5VopSDs5wcqSacq4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://owrcahkigdriklkgvqha.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pWCEtQBUp7mgWaeo70SUQhTvpGLbZC6K1h+DgPWstbM=' 'sha256-q9bIUBP9JL05gHldxzNEqoOwobNldmOcqpBps23qApA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://owrcahkigdriklkgvqha.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beizat</title>
 <meta name="robots" content="noindex, nofollow">
@@ -313,6 +313,8 @@ a.tx{color:inherit;text-decoration:none}
 .kt tfoot tr.mo td{border-top:0;color:var(--inc)}
 .kt td.tot{font-weight:800}
 .ktop{margin-bottom:24px}
+.krec{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 16px}.krec .btn{flex:none}
+@media(max-width:600px){.krec{flex-direction:column;align-items:flex-start}}
 .kr{cursor:pointer}.kr td{height:44px}
 .kr .kb{all:unset;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--mute)}.kr:hover .kb{text-decoration-style:solid}.kr .kb:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
 .kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;margin-top:16px;align-items:start}
@@ -470,7 +472,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist','notes'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.12.0';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.13.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2','Anniversary'];
 const SQL=`create table if not exists public.beizat_records (
@@ -525,7 +527,7 @@ function norm(L){
  s.settings.opening=+st.opening||0;s.settings.start=vd(st.start)||s.settings.start;
  if(Array.isArray(st.inc)&&st.inc.length)s.settings.inc=st.inc.map(String);
  if(Array.isArray(st.exp)&&st.exp.length)s.settings.exp=st.exp.map(String);
- s.items=(L.items||[]).filter(o=>o&&o.id).map(o=>({id:String(o.id),type:['income','expense','investment'].includes(o.type)?o.type:'expense',name:String(o.name||''),cat:o.type==='investment'?'':String(o.cat||''),amount:+o.amount||0,freq:FREQ[o.freq]?o.freq:'monthly',start:vd(o.start)||today(),end:vd(o.end)}));
+ s.items=(L.items||[]).filter(o=>o&&o.id).map(o=>({id:String(o.id),type:['income','expense','investment'].includes(o.type)?o.type:'expense',name:String(o.name||''),cat:o.type==='investment'?'':String(o.cat||''),amount:+o.amount||0,freq:FREQ[o.freq]?o.freq:'monthly',start:vd(o.start)||today(),end:vd(o.end),...(+o.day>28&&+o.day<32?{day:+o.day}:{})}));
  s.debts=(L.debts||[]).filter(o=>o&&o.id).map(o=>{const id=String(o.id),name=String(o.name||'');
   const ev=(Array.isArray(o.ev)?o.ev:[]).filter(v=>v&&v.id&&EVN[v.type]&&vd(v.date)).map(v=>{const x={id:String(v.id),type:v.type,date:v.date};if(v.type==='extra'){x.amount=+v.amount||0;x.mode=v.mode==='inst'?'inst':'term'}else if(v.type==='settle')x.amount=+v.amount||0;else if(v.type==='postpone'){x.on=vd(v.on)||v.date;x.fee=+v.fee||0}else{x.inst=+v.inst||0;x.lastAmt=+v.lastAmt||0;x.last=vd(v.last)||v.date}return x});
   if(vd(o.first)&&vd(o.last))return{id,name,balance:+o.balance||0,start:vd(o.start)||o.first,first:o.first,inst:+o.inst||0,lastAmt:+o.lastAmt||+o.inst||0,last:o.last,ev};
@@ -554,7 +556,7 @@ function occ(it,from,to){
  if(it.freq==='once'){if(it.start>=from&&it.start<=to)out.push(it.start);return out}
  const end=it.end&&it.end<to?it.end:to;
  if(it.freq==='weekly'){let d=it.start;if(d<from){const n=Math.round((pd(from)-pd(d))/864e5);d=addD(d,Math.floor(n/7)*7)}while(d<=end){if(d>=from)out.push(d);d=addD(d,7)}return out}
- const st=STEP[it.freq]||1,day=pd(it.start).getDate();
+ const st=STEP[it.freq]||1,sd=pd(it.start),last=addD(it.start,1).slice(8)==='01',day=last&&it.day>sd.getDate()?it.day:sd.getDate(); // day: the usual day (29-31) of an item whose first date falls in a shorter month
  let i=it.start<from?Math.max(0,Math.floor(mBetween(it.start,from)/st)-1):0;
  for(;;i++){const d=addM(it.start,i*st,day);if(d>end)break;if(d>=from)out.push(d)}
  return out;
@@ -1059,7 +1061,7 @@ function brkData(r,c){
  if(c==='rout')return{title:'Recurring out',groups:[{h:'Expenses',lines:B.rout,sub:tot(B.rout)},{h:'Debt instalments',lines:B.dinst,sub:tot(B.dinst)}].filter(g=>g.lines.length),total:r.rout};
  if(c==='incv'){const o=S.incs.find(x=>x.m===k);return{title:'Incentives',groups:[{lines:ITY.filter(([y])=>o&&o[y]>0).map(([y,l,cl])=>({n:l,a:o[y],sw:cl}))}],total:r.incv}}
  if(c==='def'&&r.h)return{title:'Deficits',groups:[{lines:histLines(r.h,'def').map(x=>({n:x.n,sub:'Taken from savings',a:-x.a}))}],total:r.def,signed:1};
- if(c==='def')return{title:'Deficits',groups:[{lines:live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({n:'Deficit',sub:(x.date>t?'Planned · ':'Taken from savings · ')+dmo(x.date),a:-x.amount}))}],total:r.def,signed:1};
+ if(c==='def')return{title:'Deficits',groups:[{lines:live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({n:'Deficit',sub:(x.date>t?'Planned · ':'Taken from savings · ')+dmo(x.date),a:-x.amount,tx:isArch(x.date)?'':x.id}))}],total:r.def,signed:1};
  if(c==='net')return{title:'Net',groups:[{lines:[{n:'Recurring in',a:r.rin,x:'rin'},{n:'Recurring out',a:-r.rout,x:'rout'},{n:'Investments',a:-r.rinv,x:'rinv'}]}],total:r.net,signed:1};
  if(c==='mnet')return{title:'Monthly net',groups:[{lines:[{n:'Net',a:r.net,x:'net'},{n:'Incentives',a:r.incv,x:'incv'},{n:'Deficits',a:r.def,x:'def'},{n:'Extras',a:r.ext,x:'ext'}]}],total:r.mnet,signed:1};
  if(c==='cash'&&r.h){const pk=addM(k+'-01',-1,1).slice(0,7),p=S.hist.find(x=>x.m===pk),has=p&&p.cash!==null,prev=has?p.cash:r3(r.cash-r.mnet),gap=r3(r.cash-prev-r.mnet),L=[{n:has?'Cash end '+ml(pk):'Opening cash',a:prev,plain:1},{n:'Monthly net',a:r.mnet,x:'mnet'}];if(Math.abs(gap)>=0.5)L.push({n:'Changed since import',sub:'Incentives edited after these months were loaded',a:gap});return{title:'Cash end',groups:[{lines:L}],total:r.cash,signed:1}}
@@ -1071,14 +1073,15 @@ function brkPop(r,c,key){
  const B=brkData(r,c),t=today(),cm=t.slice(0,7),sg=B.signed,lc=c==='rinv'?'invc':c==='incv'?'inc':'';
  const lab=l=>{const can=l.x&&(l.x==='ext'?r.xd&&r.xd.length:Math.abs(l.a)>=0.5);return can?`<button class="xb" data-x="${key}"${l.x==='ext'?'':` data-c="${l.x}"`}>${esc(l.n)}</button>`:esc(l.n)};
  const amt=l=>{if(!sg)return`<span class="amt ${lc}">${f0(l.a)}</span>`;if(l.plain)return`<span class="amt">${f0(l.a)}</span>`;const p=l.a>=0.5,n=l.a<=-0.5,red=n&&(l.x==='ext'||l.x==='net'||l.x==='mnet');return`<span class="amt ${p?'inc':red?'neg':''}">${p?'+':''}${f0(l.a)}</span>`};
- const line=l=>`<div class="pr${sg&&!l.plain&&Math.abs(l.a)<0.5?' zr':''}"><span>${l.sw?`<i aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:${l.sw}"></i>`:''}${sg?lab(l):esc(l.n)}${l.sub?`<br><small>${esc(l.sub)}</small>`:''}</span>${amt(l)}</div>`;
+ const can=B.groups.some(g=>g.lines.some(l=>l.tx));
+ const line=l=>l.tx?`<button type="button" class="pr pe" data-tx="${esc(l.tx)}" aria-label="Edit ${esc(l.n)}, ${esc(l.sub)}"><span>${esc(l.n)}<br><small>${esc(l.sub)}</small></span>${amt(l)}${CHV}</button>`:`<div class="pr${can?' pl':''}${sg&&!l.plain&&Math.abs(l.a)<0.5?' zr':''}"><span>${l.sw?`<i aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:${l.sw}"></i>`:''}${sg?lab(l):esc(l.n)}${l.sub?`<br><small>${esc(l.sub)}</small>`:''}</span>${amt(l)}</div>`;
  const body=B.groups.map(g=>(g.h?`<div class="pg"><span>${esc(g.h)}</span><span>${f0(g.sub)}</span></div>`:'')+g.lines.map(line).join('')).join('');
- let note='';
+ let note=can?'Tap a line to edit it.':'';
  if(c==='net'||c==='mnet'||c==='cash')note='Tap a line to see what it is made of.';
  if(c==='cash'&&r.k===cm)note=`Of this, ${f0(cashAt(t))} is cash today. The rest is what is still due in ${MON[+cm.slice(5,7)-1]}.`;
  if(c==='rinv')note='Recurring investments only. One-time investments you add with + count under Extras.';
  const link=c==='incv'?`<p class="pn"><a href="#incentives" data-iy="${r.k.slice(0,4)}">Open Incentives, ${r.k.slice(0,4)} ›</a></p>`:'';
- return`<h3>${BRK_T[c]} · ${ml(r.k)}</h3>${body}<div class="pr pt"><span>${sg?BRK_T[c]:'Total'}</span><span class="amt">${f0(B.total)}</span></div>${note?`<p class="pn">${esc(note)}</p>`:''}${link}`;
+ return`<h3>${BRK_T[c]} · ${ml(r.k)}</h3>${body}<div class="pr pt${can?' pl':''}"><span>${sg?BRK_T[c]:'Total'}</span><span class="amt">${f0(B.total)}</span></div>${note?`<p class="pn">${esc(note)}</p>`:''}${link}`;
 }
 /* Extras breakdown. A line with an entry behind it (id) opens that entry's sheet; a planned debt extra payment or
    settlement (db) opens its debt's page. Imported totals and lines in archived years stay plain text. */
@@ -1376,12 +1379,12 @@ function kidCalc(){const B=KB(),perKid=B.kids.map(k=>r3(B.exps.reduce((a,e)=>a+k
 const ini=n=>esc((n||'?').trim().slice(0,1).toUpperCase());
 const KCOL=['#f98a63','#42a281','#2968fa','#8b5cf6','#d4af37','#4b5563'];
 function rKids(){
- const K=kidCalc(),mo=r3(K.grand/12),rk=S.items.find(i=>i.type==='expense'&&i.freq!=='once'&&(i.cat==='Kids'||/kid/i.test(i.name))&&!(i.end&&i.end<today())),rm=rk?r3(rk.amount*PER[rk.freq]):null;
+ const K=kidCalc(),mo=r3(K.grand/12),RL=kRecs(),rk=RL[0],rm=rk?r3(RL[RL.length-1].amount*PER[rk.freq]):null;
  const kc=i=>KCOL[i%KCOL.length];
  $('#v-kids').innerHTML=`${back}
  <div class="vh"><h1>Kids budget ${fmt(mo)} a month</h1><p class="sub">Your own calculator. Enter what each expense costs per kid in a year; it works out the totals and the monthly amount. Nothing here posts to your plan.</p></div>
  <div class="figs"><div><p class="lab">A year, all kids</p><p class="n">${fmt(K.grand)}</p></div><div><p class="lab">A month, all kids</p><p class="n inc">${fmt(mo)}</p></div>${K.kids.map((k,i)=>`<div><p class="lab">${esc(k.name)}, a month</p><p class="n">${fmt(K.perKid[i]/12)}</p></div>`).join('')}</div>
- ${rk?`<p class="warn" style="margin:0 0 16px">Your recurring <b>${esc(rk.name)}</b> is ${fmt(rm)} a month, ${fmt(Math.abs(r3(mo-rm)))} ${mo>rm?'less':'more'} than this budget. Update it in Recurring if you want them to match.</p>`:''}
+ ${rk?`<div class="warn krec"><span>Your recurring <b>${esc(rk.name)}</b> is ${RL.map((i,j)=>fmt(r3(i.amount*PER[i.freq]))+(j?'':' a month')+(i.start>today()?' from '+dl(i.start):RL.length>1?' now':'')).join(', then ')}, ${Math.abs(mo-rm)<0.0005?'the same as this budget.':fmt(Math.abs(r3(mo-rm)))+' '+(mo>rm?'less':'more')+' than this budget.'}</span>${kRecDates(RL).length?`<button type="button" class="btn sm" data-a="k-rec">Change amount</button>`:''}</div>`:''}
  ${K.kids.length&&K.exps.length?`<div class="ktop"><div class="vh2"><h2>All in one table</h2><span class="hint" style="margin:0">KWD a year, whole dinars</span></div>
  <div class="tbw"><table class="tb kt"><thead><tr><th>Expense</th>${K.kids.map(k=>`<th>${esc(k.name)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
  ${K.exps.map((e,j)=>`<tr class="kr" data-kexp="${esc(e.id)}"><td><button type="button" class="kb" aria-label="Edit ${esc(e.name)}">${esc(e.name)}</button></td>${K.kids.map(k=>`<td data-kk="${esc(k.id)}"${kAmt(e,k)?'':' class="z"'}>${f0(kAmt(e,k))}</td>`).join('')}<td class="tot">${f0(K.perExp[j])}</td></tr>`).join('')}
@@ -1401,6 +1404,38 @@ function kKidSheet(k){
   const n=String(fd.get('name')).trim();if(!n){toast('Enter a name');return false}
   if(ed)k.name=n;else B.kids.push({id:uid(),name:n});save('kids',B);render();toast(ed?'Saved':n+' added')});
  kCur=k||null;
+}
+/* The recurring Kids expense this page compares with, as a list by start date: the running item, then any later change of
+   its amount (each change is an item of its own with the same name, starting on the first date it applies to). */
+function kRecs(){
+ const t=today(),L=S.items.filter(i=>i.type==='expense'&&i.freq!=='once'&&(i.cat==='Kids'||/kid/i.test(i.name))&&!(i.end&&i.end<t)),b=L.find(i=>i.start<=t)||L[0];
+ return b?L.filter(i=>i.name===b.name&&i.cat===b.cat&&i.freq===b.freq).sort((a,b)=>a.start.localeCompare(b.start)):[];
+}
+// Its payments still to come, to the end of the forecast (this year and the next two): the dates a new amount can start from.
+const kRecDates=L=>[...new Set(L.flatMap(i=>occ(i,addD(today(),1),(+today().slice(0,4)+2)+'-12-31')))].sort();
+/* A new amount from date d on: the item running then ends the day before, a new one starts on d, and later changes are
+   replaced. Payments before d, posted or not, stay as they are. */
+function kRecSet(v,d){
+ const L=kRecs(),end=L[L.length-1].end,c=[...L].reverse().find(i=>i.start<=d)||L[0],drop=o=>{S.items=S.items.filter(x=>x.id!==o.id);remove('items',o.id)};
+ L.filter(i=>i.start>d&&i!==c).forEach(drop);
+ const p=L[L.indexOf(c)-1];
+ if(c.amount===v)upsert('items',{...c,end});
+ else if(c.start>=d||occ(c,c.start,addD(d,-1)).length===0){if(p&&p.amount===v){drop(c);upsert('items',{...p,end})}else upsert('items',{...c,amount:v,end})}
+ else{upsert('items',{...c,end:addD(d,-1)});const pday=c.day||+c.start.slice(8);upsert('items',{...c,id:uid(),amount:v,start:d,end,...(pday>+d.slice(8)?{day:pday}:{})})}
+}
+function kRecSheet(){
+ const L=kRecs(),D=kRecDates(L);if(!D.length)return;cur=null;
+ const t=today(),it=L[0],last=L[L.length-1],bud=r3(kidCalc().grand/12/PER[it.freq]),lab=it.freq==='weekly'?dl:d=>ml(d.slice(0,7));
+ sheet(`<form><div class="sh"><h2>${esc(it.name)}</h2>${X}</div><p class="hint">Recurring expense, ${it.start<=t?'now ':''}${fmt(it.amount)} ${FREQ[it.freq].toLowerCase()}</p>
+ <label class="f">New amount (KWD)<input id="kr-amt" name="amount" type="number" inputmode="decimal" step="0.001" min="0.001" required value="${esc(last.amount)}"></label>
+ ${bud>0?`<button type="button" class="btn sm" id="kr-use" style="margin-top:10px">Use this budget: ${fmt(bud)}</button>`:''}
+ <label class="f">Starting from<select id="kr-from" name="from">${D.map(d=>`<option value="${d}">${lab(d)}</option>`).join('')}</select></label>
+ <p class="hint" id="kr-h"></p><div class="acts"><button class="btn pri">Save</button></div></form>`,fd=>{
+  const v=r3(+fd.get('amount')),d=String(fd.get('from'));if(!(v>0)){toast('Enter an amount');return false}
+  kRecSet(v,d);render();toast('Saved, '+fmt(v)+' from '+dl(d))});
+ const f=$('#sheet form'),u=()=>{const d=f.from.value,r=L.filter(i=>i.start>t&&i.start>=d&&i!==it);$('#kr-h').textContent='First payment of the new amount: '+dl(d)+'. Payments before it stay as they are.'+(r.length?' This replaces the change to '+r.map(i=>fmt(i.amount)+' from '+dl(i.start)).join(', ')+'.':'')};
+ f.addEventListener('input',u);f.addEventListener('change',u);u();
+ const b=$('#kr-use');if(b)b.onclick=()=>{$('#kr-amt').value=bud};
 }
 /* kk: the kid whose amount was tapped in the table; the sheet opens with that amount selected */
 function kExpSheet(e,kk){
@@ -1671,7 +1706,7 @@ async function exportPdf(ys){
 
 /* ---------- actions ---------- */
 const ACT={
- close:()=>askClose(),'n-add':()=>noteSheet(),'n-del':nDel,'n-drop':()=>close(),del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
+ close:()=>askClose(),'n-add':()=>noteSheet(),'n-del':nDel,'n-drop':()=>close(),del:delCur,recon:()=>reconSheet(),adddebt:()=>debtSheet(),'k-addkid':()=>kKidSheet(),'k-addexp':()=>kExpSheet(),'k-rec':()=>kRecSheet(),'dx-extra':()=>extraSheet(curDebt()),'dx-settle':()=>settleSheet(curDebt()),'dx-postpone':()=>postponeSheet(curDebt()),'dx-terms':()=>termsSheet(curDebt()),'dx-edit':()=>debtSheet(curDebt()),'dx-del':()=>{const d=curDebt();if(d){cur={kind:'debts',o:d,label:'Debt'};delCur()}},'dx-evdel':()=>{const d=curDebt();if(d&&evCur)delEv(d,evCur)},'k-delkid':()=>kDelKid(),'k-delexp':()=>kDelExp(),'lk-item':()=>{if(lkItem)itemSheet(lkItem)},export:()=>exportSheet(),'add-income':()=>itemSheet(null,'income','rec'),'add-expense':()=>itemSheet(null,'expense','rec'),'add-investment':()=>itemSheet(null,'investment','rec'),'add-entry':()=>txSheet(),
  fab:()=>view==='notes'?noteSheet():view==='kids'?kExpSheet():view==='incentives'?incSheet():view==='recurring'?itemSheet(null,'expense','rec'):view==='debts'?debtSheet():txSheet(),
  mprev:()=>{const lo=openY()+'-01';if(actMonth<=lo){location.hash='past';return}actMonth=addM(actMonth+'-01',-1,1).slice(0,7);rActivity()},mnext:()=>{actMonth=addM(actMonth+'-01',1,1).slice(0,7);rActivity()},mnow:()=>{actMonth=today().slice(0,7);rActivity()},
  keep:()=>{sample=false;saveAll();render();toast('Saved. Edit or delete the sample entries any time.')},
