@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pWCEtQBUp7mgWaeo70SUQhTvpGLbZC6K1h+DgPWstbM=' 'sha256-ilIKPl2RvhS6LzrWBGnNlslAflHvEwtXZ8r58MP9ExM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://owrcahkigdriklkgvqha.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pWCEtQBUp7mgWaeo70SUQhTvpGLbZC6K1h+DgPWstbM=' 'sha256-hDVgwLeclhlBc3zzk091HQlVEjdMUiZ2bVaqOzarCYg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://owrcahkigdriklkgvqha.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beizat</title>
 <meta name="robots" content="noindex, nofollow">
@@ -467,7 +467,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist','notes'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.11.0';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.11.1';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2','Anniversary'];
 const SQL=`create table if not exists public.beizat_records (
@@ -864,7 +864,7 @@ function rIncSum(){
  <div class="figs"><div><p class="lab">${cy} total</p><p class="n inc">${fmt(c.tot)}</p></div><div><p class="lab">${cy} average a month</p><p class="n">${fmt(c.avg)}</p></div><div><p class="lab">${+cy-1} total</p><p class="n">${fmt(p.tot)}</p></div><div><p class="lab">${+cy-1} average a month</p><p class="n">${fmt(p.avg)}</p></div><div><p class="lab">Since Jan ${INC0}</p><p class="n">${fmt(all)}</p></div></div>
  <div class="card"><h2>Year by year</h2><div class="lg">${ITY.map(([,l,col])=>`<span><i class="sw2" style="background:${col}"></i>${l}</span>`).join('')}</div>
  ${Y.map(o=>`<div class="ib"><span>${o.y}</span><div class="ibar">${ITY.map(([t,l,col])=>o.t[t]>0?`<i style="width:${(o.t[t]/mx*100).toFixed(2)}%;background:${col}" title="${l} ${fmt(o.t[t])}"></i>`:'').join('')}</div><span class="amt">${fmt(o.tot)}</span></div>`).join('')}</div>
- <div class="sec"><div class="vh2"><h2>Totals and monthly average by year</h2></div><div class="tbw"><table class="tb" id="inctot"><thead><tr><th>Year</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th><th>Average a month</th></tr></thead><tbody>
+ <div class="sec"><div class="vh2"><h2>Totals and monthly average by year</h2></div><div class="tbw"><table class="tb" id="inctot"><thead><tr><th>Year</th>${ITY.map(([,l])=>`<th>${l}</th>`).join('')}<th>Total</th><th>Avg. a month</th></tr></thead><tbody>
  ${Y.map(o=>`<tr><td>${o.y}${o.n<12?` <small>${o.n} mo</small>`:''}</td>${ITY.map(([t])=>`<td class="${o.t[t]?'':'z'}">${fmt(o.t[t])}</td>`).join('')}<td class="mn">${fmt(o.tot)}</td><td>${fmt(o.avg)}</td></tr>`).join('')}
  <tr class="ft"><td>All years</td>${ITY.map(([t])=>`<td>${fmt(Y.reduce((a,o)=>a+o.t[t],0))}</td>`).join('')}<td>${fmt(all)}</td><td>${fmt(an?all/an:0)}</td></tr></tbody></table></div>
  <p class="hint">Average a month = the year's total ÷ 12, or ÷ months elapsed for ${cy}.</p></div>`;
