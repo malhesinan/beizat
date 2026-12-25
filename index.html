@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pWCEtQBUp7mgWaeo70SUQhTvpGLbZC6K1h+DgPWstbM=' 'sha256-1FTln2QR1IV01yraicT+nKtTJhpW7PjjPcZl9LVzpQI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://owrcahkigdriklkgvqha.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pWCEtQBUp7mgWaeo70SUQhTvpGLbZC6K1h+DgPWstbM=' 'sha256-ilIKPl2RvhS6LzrWBGnNlslAflHvEwtXZ8r58MP9ExM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://owrcahkigdriklkgvqha.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beizat</title>
 <meta name="robots" content="noindex, nofollow">
@@ -220,7 +220,7 @@ a.mt:hover{border-color:var(--mute)}
 .ychips .fchip{flex:none}
 .tbw.fit{width:fit-content;max-width:100%}
 .tb td.ci{color:var(--mute);transition:background .3s;padding:0}
-.tb td.ci .cb{display:block;width:100%;min-height:40px;padding:9px 12px;background:none;border:0;font:inherit;color:inherit;text-align:right;cursor:pointer;font-variant-numeric:tabular-nums;border-radius:6px}
+.tb td.ci .cb{display:block;width:100%;min-height:40px;padding:9px 8px;background:none;border:0;font:inherit;color:inherit;text-align:right;cursor:pointer;font-variant-numeric:tabular-nums;border-radius:6px}
 .tb td.ci .cb.v{color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--mute)}
 .tb td.ci .cb:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .tb td.ci .cb:hover.v{text-decoration-style:solid}
@@ -244,10 +244,12 @@ a.tx{color:inherit;text-decoration:none}
 .ths::-webkit-scrollbar{display:none}
 .ths .tb{table-layout:fixed}.ths .tb th{box-sizing:border-box;border-bottom:0}
 .tb{width:100%;border-collapse:collapse;font-size:15px}
-.tb th{font-size:13.5px;color:var(--mute);font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
-.tb td{padding:9px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb th{font-size:13.5px;color:var(--mute);font-weight:600;text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+.tb td{padding:9px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tb th:first-child,.tb td:first-child{text-align:left;position:sticky;left:0;z-index:1}
 .tb td:first-child{background:inherit;font-weight:600;box-shadow:1px 0 0 var(--line)}
+/* Cells have 8px at each side so the eleven-column tables fit a laptop without scrolling sideways; the table's outer edges keep 12px. */
+@media(min-width:601px){.tb th:first-child,.tb td:first-child{padding-left:12px}.tb th:last-child,.tb td:last-child:not(.ci){padding-right:12px}}
 .tb tbody tr:nth-child(odd){background:var(--bg)}
 .tb tbody tr:nth-child(even){background:var(--panel)}
 .tb tbody tr:hover{background:color-mix(in srgb,var(--gold) 18%,var(--bg))}
@@ -429,6 +431,10 @@ html .ma-root{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
 .pop .pr.zr{color:var(--mute)}
 .pop .pn{margin:8px 0 0;font-size:13px;color:var(--mute)}
 .pop .pn a{color:var(--ink);font-weight:600}
+.pop .pe{grid-template-columns:minmax(0,1fr) auto 16px;gap:0 10px;align-items:center;min-height:44px;width:calc(100% + 16px);margin:0 -8px;padding:5px 6px 5px 8px;border:0;border-radius:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
+.pop .pe:hover,.pop .pe:focus-visible{background-color:color-mix(in srgb,var(--gold) 16%,transparent)}
+.pop .pe .chv{color:var(--mute)}
+.pop .pl{padding-right:24px}
 </style>
 <div class="pop" id="pop" role="dialog" aria-label="Extras detail" hidden></div>
 
@@ -461,7 +467,7 @@ const STEP={monthly:1,quarterly:3,semi:6,yearly:12};
 const PER={weekly:52/12,monthly:1,quarterly:1/3,semi:1/6,yearly:1/12,once:0};
 const ITY=[['inc','Incentive','#2968fa'],['cxm','CXM','#d4af37'],['ins','Insurance','#42a281'],['nb','Normal bonus','#c4b5fd'],['sb','Special bonus','#8b5cf6'],['db','Deferred bonus','#9aa0a8'],['cap','BBYN Capital','#f98a63']],INC0=2017;
 const KINDS=['items','debts','txns','incs','hist','notes'],HCOL=[['rin','Recurring in'],['rout','Recurring out'],['rinv','Investments'],['def','Deficits'],['ext','Extras'],['cash','Cash end']];
-const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.10.3';
+const HZ=36,DCAT='Debt installment',TBL='beizat_records',APPV='2.11.0';
 // Fixed categories for recurring items. Changed only in an app update.
 const REC_INC=['Salary','Manpower','Rent allowance','Family support'],REC_EXP=['Pocket','Wife','Kids','Driver','Maid 1','Maid 2','Anniversary'];
 const SQL=`create table if not exists public.beizat_records (
@@ -634,7 +640,7 @@ function autopost(){const add=dueEntries(S.settings.start,today());S.txns.push(.
 // Everything in a month: saved entries plus recurring ones still to come
 function monthRows(k){const n=addD(today(),1),a=[k+'-01',n,S.settings.start].sort()[2],b=mEnd(k);return live().filter(x=>x.date.startsWith(k)).concat(a<=b?dueEntries(a,b):[])}
 const xName=x=>x.type==='adjust'?'Balance adjustment':(x.note||x.cat||'Entry');
-function monthAct(k,upto){const o={rin:0,rout:0,rinv:0,def:0,ext:0,xd:[]};for(const x of live())if(x.date.startsWith(k)&&(!upto||x.date<=upto)){const c=cls(x);if(c==='def')o.def-=x.amount;else if(c==='ext'){o.ext+=sgn(x)*x.amount;o.xd.push({n:xName(x),d:x.date,a:sgn(x)*x.amount})}else o[c]+=x.amount}return o}
+function monthAct(k,upto){const o={rin:0,rout:0,rinv:0,def:0,ext:0,xd:[]};for(const x of live())if(x.date.startsWith(k)&&(!upto||x.date<=upto)){const c=cls(x);if(c==='def')o.def-=x.amount;else if(c==='ext'){o.ext+=sgn(x)*x.amount;o.xd.push({n:xName(x),d:x.date,a:sgn(x)*x.amount,id:x.id})}else o[c]+=x.amount}return o}
 // Average monthly deficit over the last 12 months, this month included. Months before tracking started
 // come from Past years; a month with no data at all is left out of the average.
 function avgDef(){const cm=today().slice(0,7),ms=[];for(let i=11;i>=0;i--){const k=addM(cm+'-01',-i,1).slice(0,7),r=archRow(k);if(!r.empty)ms.push([k,k<S.settings.start.slice(0,7)?-r.def:live().filter(x=>x.type==='deficit'&&x.date.startsWith(k)).reduce((a,x)=>a+x.amount,0)])}
@@ -647,9 +653,9 @@ function forecast(){
   if(from<=to){
    for(const it of S.items){const n=occ(it,from,to).length*it.amount;if(!n)continue;if(it.freq==='once'){r.ext+=it.type==='income'?n:-n;r.xd.push({n:it.name,d:it.start,a:it.type==='income'?n:-n})}else if(it.type==='income')r.rin+=n;else if(it.type==='investment')r.rinv+=n;else r.rout+=n}
    for(const x of dd){for(const e of x.s)if(e.date>=from&&e.date<=to){r.rout+=e.amt;x.left=Math.max(0,r3(x.left-e.amt))}
-    for(const e of x.x)if(e.date>=from&&e.date<=to){r.ext-=e.amt;r.xd.push({n:e.note,d:e.date,a:-e.amt});if(e.k!=='fee')x.left=Math.max(0,r3(x.left-e.amt))}
+    for(const e of x.x)if(e.date>=from&&e.date<=to){r.ext-=e.amt;r.xd.push({n:e.note,d:e.date,a:-e.amt,db:x.d.id});if(e.k!=='fee')x.left=Math.max(0,r3(x.left-e.amt))}
     if(x.sd&&x.sd>=from&&x.sd<=to)x.left=0}
-   for(const x of fut)if(x.date>=from&&x.date<=to){const c=cls(x);if(c==='def')r.def-=x.amount;else if(c==='ext'){r.ext+=sgn(x)*x.amount;r.xd.push({n:xName(x),d:x.date,a:sgn(x)*x.amount})}else r[c]+=x.amount}
+   for(const x of fut)if(x.date>=from&&x.date<=to){const c=cls(x);if(c==='def')r.def-=x.amount;else if(c==='ext'){r.ext+=sgn(x)*x.amount;r.xd.push({n:xName(x),d:x.date,a:sgn(x)*x.amount,id:x.id})}else r[c]+=x.amount}
   }
   r.incv=i?incMonth(k):0;cash+=r.rin-r.rout-r.rinv+r.incv+r.def+r.ext;r.cash=r3(cash);r.debt=r3(dd.reduce((s,x)=>s+x.left,0));r.dl=dd.map(x=>({d:x.d,left:x.left}));rows.push(r);
  }
@@ -987,7 +993,7 @@ function rMore(){
 }
 function rForecast(){
  const t=today(),cm=t.slice(0,7),c0=cashAt(t),d0=totDebt(),W=fcWin(),{P:PA,F}=fcRows(),A=PA.concat(F),lo=F.reduce((m,r)=>r.cash<m.cash?r:m,F[0]),ad=avgDef(),avg=F.reduce((a,r)=>a+r.mnet,0)/F.length,F12=forecast()[11];
- lastF=A;const lc=+S.settings.lowCash||0;
+ lastF=A;const lc=+S.settings.lowCash||0,sl0=($('#v-forecast .tbw')||{}).scrollLeft||0;
  $('#v-forecast').innerHTML=`
  <div class="figs fx"><div><p class="lab">Cash in 12 months</p><p class="n">${f0(F12.cash)}</p></div><div><p class="lab">Lowest month end</p><p class="n ${lo.cash<0?'neg':''}">${f0(lo.cash)}</p><p class="hint" style="margin:0">${ml(lo.k)}</p></div><div><p class="lab">Average monthly net</p><p class="n ${avg<0?'neg':''}">${f0(avg)}</p><p class="hint" style="margin:0">${ml(F[0].k)} to ${ml(F[F.length-1].k)}</p></div><div><p class="lab">Average monthly deficit</p><p class="n">${f0(ad.avg)}</p><p class="hint" style="margin:0">${ad.n>1?ml(ad.from)+' to '+ml(ad.to):'This month'}</p></div></div>
  ${chartBlock('ffig',1)}
@@ -997,6 +1003,7 @@ function rForecast(){
  </tbody></table></div>
  <div class="defs"><p><b>Which years.</b> This year and the next two. From January to March, last year and this year and next year, so the year that just ended stays in view.</p><p><b>Actual</b> months that have ended, from your entries (or from Past years before tracking started). The rest is forecast.</p><p><b>Whole dinars.</b> Figures are rounded, so a total can differ from its parts by 1.</p><p><b>Net</b> recurring income minus recurring expenses (debt installments included) minus recurring investments.</p><p><b>Deficits</b> money taken from savings to cover pocket money, as registered with +.</p><p><b>Extras</b> entries you add with + (income minus expenses and investments), plus any balance adjustments. Entries dated after today are planned and count in their month.</p><p><b>Incentives</b> the month's total from Historical incentives.</p><p><b>Monthly net</b> Net + Incentives + Deficits + Extras.</p><p><b>Tap any underlined figure</b> to see what it is made of. Cash end below ${f0(lc)} is shown in red.</p></div></div>`;
  chart($('#ffig'),A,c0,d0,{k:cm});
+ if(sl0){const w=$('#v-forecast .tbw');if(w)w.scrollLeft=sl0}
 }
 let lastF=[],lastA=[];
 const fcWin=()=>{const t=today(),y=+t.slice(0,4),y0=+t.slice(5,7)<=3?y-1:y;return{y0,y1:y0+2}};
@@ -1070,7 +1077,11 @@ function brkPop(r,c,key){
  const link=c==='incv'?`<p class="pn"><a href="#incentives" data-iy="${r.k.slice(0,4)}">Open Incentives, ${r.k.slice(0,4)} ›</a></p>`:'';
  return`<h3>${BRK_T[c]} · ${ml(r.k)}</h3>${body}<div class="pr pt"><span>${sg?BRK_T[c]:'Total'}</span><span class="amt">${f0(B.total)}</span></div>${note?`<p class="pn">${esc(note)}</p>`:''}${link}`;
 }
-const extrasPop=r=>{const tot=r.xd.reduce((a,x)=>a+x.a,0);return`<h3>Extras · ${ml(r.k)}</h3>${r.xd.map(x=>`<div class="pr"><span>${esc(x.n)}${x.d||x.sub?`<br><small>${x.d?dl(x.d):esc(x.sub)}</small>`:''}</span><span class="amt ${x.a<0?'neg':'inc'}">${x.a<0?'':'+'}${f0(x.a)}</span></div>`).join('')}<div class="pr pt"><span>Total</span><span class="amt">${f0(tot)}</span></div>`};
+/* Extras breakdown. A line with an entry behind it (id) opens that entry's sheet; a planned debt extra payment or
+   settlement (db) opens its debt's page. Imported totals and lines in archived years stay plain text. */
+const CHV='<svg class="chv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const xdOpens=x=>x.id?!isArch(x.d):!!x.db;
+const extrasPop=r=>{const tot=r.xd.reduce((a,x)=>a+x.a,0),can=r.xd.some(xdOpens);return`<h3>Extras · ${ml(r.k)}</h3>${r.xd.map(x=>{const inner=`<span>${esc(x.n)}${x.d||x.sub?`<br><small>${x.d?dl(x.d):esc(x.sub)}</small>`:''}</span><span class="amt ${x.a<0?'neg':'inc'}">${x.a<0?'':'+'}${f0(x.a)}</span>`;return xdOpens(x)?`<button type="button" class="pr pe" ${x.id?`data-tx="${esc(x.id)}"`:`data-db="${esc(x.db)}"`} aria-label="${x.id?'Edit':'Open the debt of'} ${esc(x.n)}">${inner}${CHV}</button>`:`<div class="pr${can?' pl':''}">${inner}</div>`}).join('')}<div class="pr pt${can?' pl':''}"><span>Total</span><span class="amt">${f0(tot)}</span></div>${can?'<p class="pn">Tap a line to edit it.</p>':''}`};
 const debtPop=r=>`<h3>Debt end · ${ml(r.k)}</h3>${debtRows(r).map(x=>`<div class="pr"><span>${esc(x.n)}${x.off?'<em class="tag">Paid off</em>':''}<br><small>${esc(x.sub)}</small></span><span class="amt">${f0(x.left)}</span></div>`).join('')}<div class="pr pt"><span>Total</span><span class="amt">${f0(r.debt)}</span></div>`;
 function showPop(btn,html,label){
  const pop=$('#pop'),inPop=!pop.hidden&&pop.contains(btn),b=inPop?null:btn.getBoundingClientRect(),top0=parseFloat(pop.style.top)||8,left0=parseFloat(pop.style.left)||12;
@@ -1675,6 +1686,7 @@ document.addEventListener('click',e=>{
  const pop=$('#pop');if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('[data-x]'))hidePop();
  const b=e.target.closest('[data-a],[data-tx],[data-it],[data-db],[data-f],[data-iy],[data-ic],[data-x],[data-py],[data-kid],[data-kexp],[data-dev],[data-nt]');if(!b)return;
  const d=b.dataset;
+ if(b.classList.contains('pe'))hidePop();
  if(d.x){const r=(d.x[0]==='a'?lastA:lastF)[+d.x.slice(1)];if(r){if(!pop.contains(b)&&pop._for===b)hidePop();else if(d.c&&BRK_T[d.c])showPop(b,brkPop(r,d.c,d.x[0]==='d'?'f'+d.x.slice(1):d.x),BRK_T[d.c]+' detail');else if(d.x[0]==='d')showPop(b,debtPop(r),'Debt end detail');else showPop(b,extrasPop(r),'Extras detail')}return}
  if(d.py){pastYear=d.py;rPast();return}
  if(d.ic){const[k,t]=d.ic.split('|');incSheet(k,t);return}
@@ -1700,9 +1712,9 @@ const thFit=w=>{const t=w.querySelector('.tbw>table'),s=w.querySelector('.ths'),
 const thRO=new ResizeObserver(es=>new Set(es.map(e=>e.target.closest('.tw')).filter(Boolean)).forEach(thFit));
 function fixHeads(){
  $$('.tbw').forEach(b=>{const t=b.querySelector(':scope>table');if(!t||!t.tHead||b.parentNode.classList.contains('tw'))return;
-  const w=document.createElement('div'),k=document.createElement('div'),s=document.createElement('div'),c=t.cloneNode(false);
+  const w=document.createElement('div'),k=document.createElement('div'),s=document.createElement('div'),c=t.cloneNode(false),sl=b.scrollLeft;
   w.className='tw'+(b.classList.contains('fit')?' fit':'');k.className='thw';k.setAttribute('aria-hidden','true');s.className='ths';c.removeAttribute('id');c.append(t.tHead.cloneNode(true));s.append(c);k.append(s);
-  b.before(w);w.append(k,b);
+  b.before(w);w.append(k,b);if(sl)b.scrollLeft=sl; /* moving the table resets its sideways scroll: put it back */
   b.addEventListener('scroll',()=>{if(s.scrollLeft!==b.scrollLeft)s.scrollLeft=b.scrollLeft},{passive:true});
   s.addEventListener('scroll',()=>{if(b.scrollLeft!==s.scrollLeft)b.scrollLeft=s.scrollLeft},{passive:true});
   thFit(w);thRO.observe(t);[...t.tHead.rows[0].cells].forEach(x=>thRO.observe(x))})}
